@@ -274,8 +274,9 @@ export default function NoticeQuestionsApp() {
   const [onlyOk, setOnlyOk] = useState(true);
 
   useEffect(() => {
-    fetch('/notice-questions.json')
-      .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    // 매달 자동 갱신되는 서버 자료를 먼저 읽고, 없으면 저장소에 넣어 둔 자료를 쓴다
+    const get = (u: string) => fetch(u).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+    get('/api/notice/data').catch(() => get('/notice-questions.json'))
       .then((d: Bundle) => setData(d))
       .catch(() => setErr('고지질문 자료를 불러오지 못했어요. 잠시 뒤 화면을 새로 고쳐 주세요.'));
   }, []);
