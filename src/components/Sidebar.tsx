@@ -18,14 +18,15 @@ import {
   X,
   LayoutDashboard,
   Calculator,
-  MessageCircleQuestion
+  MessageCircleQuestion,
+  BookOpenCheck
 } from 'lucide-react';
 
 interface SidebarProps {
   mode: 'demo' | 'drive';
   setMode: (mode: 'demo' | 'drive') => void;
-  activeView: 'newsletters' | 'calculator' | 'surgery-chat';
-  setActiveView: (view: 'newsletters' | 'calculator' | 'surgery-chat') => void;
+  activeView: 'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy';
+  setActiveView: (view: 'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy') => void;
   googleUser: GoogleUser | null;
   onGoogleSignIn: () => void;
   onGoogleSignOut: () => void;
@@ -149,7 +150,7 @@ export default function Sidebar({
           <label className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">
             📌 메뉴 이동
           </label>
-          <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+          <div className="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl">
             <button
               onClick={() => setActiveView('newsletters')}
               className={`py-1.5 text-[11px] font-bold rounded-lg transition px-1.5 text-center cursor-pointer flex items-center justify-center gap-1 ${
@@ -182,6 +183,17 @@ export default function Sidebar({
             >
               <MessageCircleQuestion className="w-3.5 h-3.5" />
               약관챗봇
+            </button>
+            <button
+              onClick={() => setActiveView('ga-strategy')}
+              className={`py-1.5 text-[11px] font-bold rounded-lg transition px-1.5 text-center cursor-pointer flex items-center justify-center gap-1 ${
+                activeView === 'ga-strategy'
+                  ? 'bg-white text-[#0891b2] shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <BookOpenCheck className="w-3.5 h-3.5" />
+              GA 영업전략
             </button>
           </div>
         </div>
