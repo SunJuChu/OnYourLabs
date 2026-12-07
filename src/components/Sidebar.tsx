@@ -234,7 +234,7 @@ export default function Sidebar({
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              🔗 구글 드라이브
+              📚 이번 달 소식지
             </button>
           </div>
         </div>
@@ -244,7 +244,7 @@ export default function Sidebar({
           <div className="bg-white border border-slate-200/80 rounded-2xl p-4.5 space-y-3.5 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-700 block">
-                Google Drive 연동
+                소식지 로그인
               </span>
               <span className={`text-[9px] px-2 py-0.5 rounded-full font-extrabold uppercase transition flex items-center gap-1 ${
                 googleUser 
@@ -280,26 +280,9 @@ export default function Sidebar({
                   </div>
                 </div>
 
-                <div className="space-y-1 text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100 font-mono">
-                  <div className="flex justify-between">
-                    <span>📁 생명보험 폴더:</span>
-                    <span className={hasLifeFolder ? "text-emerald-600 font-bold" : "text-rose-500 font-bold"}>
-                      {hasLifeFolder ? "확인됨" : "미발견"}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>📁 손해보험 폴더:</span>
-                    <span className={hasNonLifeFolder ? "text-emerald-600 font-bold" : "text-rose-500 font-bold"}>
-                      {hasNonLifeFolder ? "확인됨" : "미발견"}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>📚 교육자료 폴더:</span>
-                    <span className={hasEduFolder ? "text-emerald-600 font-bold" : "text-amber-500 font-bold"}>
-                      {hasEduFolder ? "확인됨" : "미발견"}
-                    </span>
-                  </div>
-                </div>
+                <p className="text-[12px] text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                  {hasLifeFolder || hasNonLifeFolder ? '서버에 올라온 이번 달 소식지를 보고 있어요.' : '아직 서버에 올라온 소식지가 없어요.'}
+                </p>
 
                 <div className="flex gap-1.5">
                   <button
@@ -307,7 +290,7 @@ export default function Sidebar({
                     disabled={refreshing}
                     className="flex-1 bg-slate-900 hover:bg-slate-800 text-white py-2 px-3 rounded-xl text-xs font-bold transition cursor-pointer text-center disabled:opacity-50 shadow-sm"
                   >
-                    {refreshing ? "동기화 중..." : "🔄 드라이브 동기화"}
+                    {refreshing ? "불러오는 중..." : "🔄 목록 새로 고침"}
                   </button>
                   <button
                     onClick={onGoogleSignOut}
@@ -567,8 +550,8 @@ export default function Sidebar({
         </>
         )}
 
-        {/* Set up help Card inside styling */}
-        <div className="bg-[#262730] p-4.5 rounded-2xl shadow-md text-slate-200">
+        {/* Set up help Card inside styling — 소식지를 서버에서 보여 주면서 드라이브 폴더 안내는 숨김 */}
+        <div className="hidden bg-[#262730] p-4.5 rounded-2xl shadow-md text-slate-200">
           <button
             onClick={() => setShowSetupHelp(!showSetupHelp)}
             className="w-full flex items-center justify-between text-xs font-bold text-white hover:text-[#0abde3] transition-colors py-1 cursor-pointer"

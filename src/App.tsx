@@ -211,7 +211,8 @@ export default function App() {
     setRefreshing(true);
     setSyncError(null);
     try {
-      const res = await fetch(`/api/drive/list?accessToken=${encodeURIComponent(token)}`);
+      // 소식지는 이제 구글 드라이브가 아니라 서버 보관함에서 받는다 (로그인 확인 후)
+      const res = await fetch('/api/newsletters/list', { headers: { Authorization: `Bearer ${token}` } });
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
         if (res.status === 401 || errJson.error === 'TOKEN_EXPIRED') {
@@ -235,11 +236,11 @@ export default function App() {
           setSelectedFileId(null);
         }
       } else {
-        throw new Error("구글 드라이브 스캔 결과를 불러오지 못했습니다.");
+        throw new Error("소식지 목록을 불러오지 못했어요.");
       }
     } catch (err: any) {
       console.error(err);
-      setSyncError(err.message || "구글 드라이브 동기화 오류가 발생했습니다.");
+      setSyncError(err.message || "소식지 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
     } finally {
       setRefreshing(false);
     }
@@ -261,8 +262,8 @@ export default function App() {
     }
 
     const redirectUri = `${window.location.origin}/dashboard`;
+    // 소식지를 서버에서 보여 주므로 구글 드라이브 권한은 더 이상 요청하지 않는다
     const scopes = [
-      "https://www.googleapis.com/auth/drive.readonly",
       "https://www.googleapis.com/auth/userinfo.email",
       "https://www.googleapis.com/auth/userinfo.profile",
       "openid"
@@ -361,7 +362,7 @@ export default function App() {
       life: lifeCount,
       nonLife: nonLifeCount,
       edu: eduCount,
-      account: isDriveActive ? googleUser?.email || googleUser?.name || '드라이브 연동' : '데모 사용자'
+      account: isDriveActive ? googleUser?.email || googleUser?.name || '로그인됨' : '데모 사용자'
     };
   }, [filteredFiles, mode, googleAccessToken, googleUser]);
 
@@ -474,9 +475,9 @@ export default function App() {
             <div className="flex items-center gap-3">
               <Database className="w-5 h-5 text-amber-600 animate-pulse shrink-0" />
               <div>
-                <p className="text-xs font-black text-slate-800">구글 드라이브 실시간 연동 모드가 선택되었습니다.</p>
-                <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed font-semibold">
-                  좌측 패널에서 구글 로그인을 완료하면 드라이브 내 '생명보험', '손해보험' 폴더의 PDF 파일 목록이 소식지 대시보드에 즉시 실시간 연결됩니다.
+                <p className="text-sm font-black text-slate-800">이번 달 소식지를 보려면 로그인해 주세요</p>
+                <p className="text-sm text-slate-600 mt-0.5 leading-relaxed">
+                  승인된 구글 계정으로 로그인하면 보험사 소식지 원문과 요약을 바로 볼 수 있어요.
                 </p>
               </div>
             </div>
@@ -487,7 +488,7 @@ export default function App() {
                   onClick={() => handleGoogleSignIn()}
                   className="bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs py-2 px-4 rounded-xl transition shadow-sm cursor-pointer"
                 >
-                  지금 연동 로그인
+                  구글로 로그인하기
                 </button>
               ) : (
                 <button
@@ -616,7 +617,7 @@ export default function App() {
             <MetricCard
               label="활성 세션 계정"
               value={metrics.account}
-              delta={mode === 'drive' ? '구글 연결중' : '로컬 오프라인'}
+              delta={mode === 'drive' ? '서버 소식지' : '로컬 오프라인'}
               deltaType="neutral"
               icon={<Sparkles className="w-4 h-4 text-[#0891b2]" />}
             />

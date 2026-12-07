@@ -52,7 +52,7 @@ export default function NewsletterDetail({
 
   // Determine PDF access URL
   const pdfUrl = mode === 'drive' && googleAccessToken
-    ? `/api/proxy/pdf?fileId=${file.id}&accessToken=${encodeURIComponent(googleAccessToken)}`
+    ? `/api/newsletters/pdf?id=${encodeURIComponent(file.id)}&token=${encodeURIComponent(googleAccessToken)}`
     : (file.demoPdfUrl || 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf');
 
   // If currently analyzing with Gemini
@@ -165,7 +165,6 @@ export default function NewsletterDetail({
             }`}>
               {file.folder === '생명보험' ? '🧬 생명보험' : '🛡️ 손해보험'}
             </span>
-            <span className="text-[10px] text-slate-400 font-mono">File ID: {file.id.substring(0, 10)}</span>
             {isRealtimeAnalyzed && (
               <span className="flex items-center gap-1 text-[9px] font-black bg-rose-50 text-[#0891b2] border border-rose-150 rounded-full px-2 py-0.5 animate-pulse">
                 <Sparkles className="w-2.5 h-2.5" />
@@ -180,17 +179,6 @@ export default function NewsletterDetail({
 
         {/* Action Buttons */}
         <div className="flex items-center gap-2">
-          {mode === 'drive' && (
-            <a
-              href={`https://drive.google.com/open?id=${file.id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-xl text-xs transition border border-slate-200 cursor-pointer"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              <span>드라이브에서 열기</span>
-            </a>
-          )}
           <a
             href={pdfUrl}
             download={file.name}
@@ -381,7 +369,7 @@ export default function NewsletterDetail({
             )}
 
             {/* Manual Re-analysis Trigger */}
-            {mode === 'drive' && googleAccessToken && (
+            {false && mode === 'drive' && googleAccessToken && (
               <div className="flex justify-end pt-2">
                 <button
                   onClick={onTriggerAnalysis}
@@ -400,9 +388,9 @@ export default function NewsletterDetail({
               <div className="flex-1 border-2 border-dashed border-slate-200 rounded-3xl p-8 flex flex-col justify-center items-center text-center space-y-3.5 bg-slate-50">
                 <XCircle className="w-10 h-10 text-amber-500 animate-pulse" />
                 <div>
-                  <h4 className="text-xs font-extrabold text-slate-800">구글 로그인이 필요합니다</h4>
-                  <p className="text-[11px] text-slate-500 mt-1 max-w-sm mx-auto leading-relaxed">
-                    실제 구글 드라이브 보안에 의해 보호받고 있는 PDF 파일입니다. 좌측의 구글 대시보드 로그인 후 프록시를 통해 다이렉트 뷰어로 감상할 수 있습니다.
+                  <h4 className="text-base font-extrabold text-slate-800">로그인이 필요해요</h4>
+                  <p className="text-sm text-slate-600 mt-1 max-w-sm mx-auto leading-relaxed">
+                    소식지 원문은 승인된 계정만 볼 수 있어요. 왼쪽에서 구글로 로그인한 뒤 다시 열어 주세요.
                   </p>
                 </div>
               </div>
@@ -417,7 +405,7 @@ export default function NewsletterDetail({
               </div>
             )}
             <p className="text-[10px] text-slate-400 text-center font-mono select-none">
-              ※ 구글 드라이브 API PDF 프록시 스트림 뷰어로 렌더링 중입니다.
+              교육용 자료예요. 고객에게 보여 주거나 배포하지 마세요.
             </p>
           </div>
         )}
