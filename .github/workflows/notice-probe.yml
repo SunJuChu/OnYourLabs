@@ -1,0 +1,23 @@
+# 고지질문 수집 준비: GitHub 서버에서 보험사 공시실에 접속되는지 점검한다.
+# notice-questions 가지에 push할 때만 돈다. 결과는 실행 기록의 Artifacts(probe)에 남는다.
+name: notice-probe
+
+on:
+  push:
+    branches: [notice-questions]
+    paths: ['.github/workflows/notice-probe.yml', 'scripts/notice/**']
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 접속 점검
+        run: bash scripts/notice/probe.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe
+          path: out/
