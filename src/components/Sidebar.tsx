@@ -19,14 +19,15 @@ import {
   LayoutDashboard,
   Calculator,
   MessageCircleQuestion,
-  BookOpenCheck
+  BookOpenCheck,
+  ClipboardList
 } from 'lucide-react';
 
 interface SidebarProps {
   mode: 'demo' | 'drive';
   setMode: (mode: 'demo' | 'drive') => void;
-  activeView: 'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy';
-  setActiveView: (view: 'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy') => void;
+  activeView: 'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy' | 'notice-questions';
+  setActiveView: (view: 'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy' | 'notice-questions') => void;
   googleUser: GoogleUser | null;
   onGoogleSignIn: () => void;
   onGoogleSignOut: () => void;
@@ -194,6 +195,17 @@ export default function Sidebar({
             >
               <BookOpenCheck className="w-3.5 h-3.5" />
               GA 영업전략
+            </button>
+            <button
+              onClick={() => setActiveView('notice-questions')}
+              className={`col-span-2 py-1.5 text-[11px] font-bold rounded-lg transition px-1.5 text-center cursor-pointer flex items-center justify-center gap-1 ${
+                activeView === 'notice-questions'
+                  ? 'bg-white text-[#0891b2] shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <ClipboardList className="w-3.5 h-3.5" />
+              고지질문 비교
             </button>
           </div>
         </div>

@@ -6,6 +6,7 @@ import NewsletterDetail from './components/NewsletterDetail';
 import ReimbursementCalculatorGate from './components/calculator/ReimbursementCalculatorGate';
 import SurgeryChatApp from './components/surgeryChat/SurgeryChatApp';
 import GaStrategyApp from './components/gaStrategy/GaStrategyApp';
+import NoticeQuestionsApp from './components/noticeQuestions/NoticeQuestionsApp';
 import { Newsletter, GoogleUser, NewsletterSummary } from './types';
 import { 
   FileCheck, 
@@ -62,7 +63,7 @@ export default function App() {
 
   // --- States ---
   const [mode, setMode] = useState<'demo' | 'drive'>('demo');
-  const [activeView, setActiveView] = useState<'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy'>('newsletters');
+  const [activeView, setActiveView] = useState<'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy' | 'notice-questions'>('newsletters');
   const [customClientId, setCustomClientId] = useState<string>(() => {
     return localStorage.getItem('STREAMLIT_GOOGLE_CLIENT_ID') || (import.meta as any).env.VITE_GOOGLE_CLIENT_ID || '';
   });
@@ -538,6 +539,8 @@ export default function App() {
             />
           ) : activeView === 'surgery-chat' ? (
             <SurgeryChatApp />
+          ) : activeView === 'notice-questions' ? (
+            <NoticeQuestionsApp />
           ) : activeView === 'ga-strategy' ? (
             <GaStrategyApp
               googleAccessToken={googleAccessToken}
