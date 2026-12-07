@@ -49,7 +49,20 @@ F=/publication/pdf/ZPB402050_0_20261012_file2.pdf
 curl -s -A "$UA" --max-time 60 -o out/sample.pdf "https://www.samsungfire.com$F"
 ls -l out/sample.pdf | tee -a out/summary.txt
 file out/sample.pdf | tee -a out/summary.txt
-if command -v pdftotext >/dev/null; then
-  pdftotext -layout out/sample.pdf out/sample.txt && wc -l out/sample.txt | tee -a out/summary.txt
-  grep -n -E '별첨|알릴 ?의무' out/sample.txt | head -20 | tee -a out/summary.txt
-fi
+command -v pdftotext >/dev/null || (sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils >/dev/null)
+pdftotext -layout out/sample.pdf out/sample.txt && wc -l out/sample.txt | tee -a out/summary.txt
+grep -n -E '별첨|알릴 ?의무' out/sample.txt | head -30 | tee -a out/summary.txt
+echo "---- [별첨2] 본문 ----"
+python3 - <<'PY'
+import re
+t = open('out/sample.txt', encoding='utf-8', errors='replace').read()
+# 목차가 아닌 실제 본문의 [별첨2] 시작 위치 = 마지막 등장 지점
+starts = [m.start() for m in re.finditer(r'\[\s*별첨\s*2\s*\]', t)]
+if not starts:
+    print('별첨2 없음')
+else:
+    s = starts[-1]
+    nxt = re.search(r'\[\s*별첨\s*3\s*\]', t[s+10:])
+    e = s + 10 + nxt.start() if nxt else s + 12000
+    print(t[s:e][:12000])
+PY
