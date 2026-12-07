@@ -30,9 +30,14 @@ async function loadBundle(): Promise<Buffer> {
   return body;
 }
 
-async function verifyGoogleToken(
-  token: string
-): Promise<{ ok: true; email: string } | { ok: false; status: number; message: string }> {
+interface VerifyResult {
+  ok: boolean;
+  email?: string;
+  status?: number;
+  message?: string;
+}
+
+async function verifyGoogleToken(token: string): Promise<VerifyResult> {
   const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(token)}`);
   if (!r.ok) return { ok: false, status: 401, message: '로그인이 만료되었어요. 다시 로그인해 주세요.' };
   const info: any = await r.json();
@@ -63,7 +68,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     const v = await verifyGoogleToken(token);
-    if (!v.ok) return res.status(v.status).json({ error: v.message });
+    if (!v.ok) return res.status(v.status || 403).json({ error: v.message });
     const body = await loadBundle();
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     return res.status(200).send(body);
