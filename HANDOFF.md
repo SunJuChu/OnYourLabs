@@ -118,3 +118,11 @@
 - GitHub 서버(해외) 접속 점검 결과: 삼성화재·DB손보·KB손보·메리츠화재·삼성생명·신한라이프·미래에셋생명 접속됨. **현대해상(연결 실패)·한화생명(시간 초과)·교보생명(403)은 막힘** → 이 3곳은 데스크톱 PC(`C:\MySure작업`)에서 수집하거나 수동 보완 필요.
 - **2026-12-07 해결: 집 우분투 PC를 비공개 저장소 `SunJuChu/notice-collector`의 GitHub 실행기(self-hosted runner, 서비스 등록)로 연결.** 이 PC에서는 10곳 모두 접속됨(현대해상은 `curl -L` 없이 200). 수집 작업은 `runs-on: self-hosted`로 notice-collector에서 돌린다. 공개 저장소(OnYourLabs)에는 실행기를 연결하지 않는다(외부 코드 실행 위험). PC에 poppler-utils 설치됨.
 - Claude 작업 환경에서는 보험사 사이트와 GitHub 결과 파일 저장소에 직접 접속이 안 된다. 그래서 수집·글자 추출은 GitHub Actions(`.github/workflows/notice-probe.yml`, `scripts/notice/`)에서 돌리고 결과는 실행 기록(로그)으로 확인한다. pdftotext(poppler-utils)로 추출하면 표 모양이 잘 유지된다.
+
+### 8-1. 진행 현황 (2026-12-07 밤)
+
+- **수집기 저장소 `SunJuChu/notice-collector`(비공개)**: `scripts/collect.py`(보험사별 목록→사업방법서 PDF→알릴의무 별첨 추출), `parse.py`(질문 단위 해석: 기간·의료행위·질병·"○○ 가입 시에만" 조건), `build.py`(화면용 `public/notice-questions.json`), `save.py`(실행기 PC에 git이 없어서 GitHub API로 `data/` 저장). 워크플로 `collect.yml`: scripts 수정 push 때 + 매달 1일 10시(KST) 자동 실행, `runs-on: self-hosted`(집 우분투 PC, 실행기 폴더 `~/hospital/actions-runner`).
+- 완료 보험사: **삼성화재(66/79 상품), DB손보(52/72), KB손보(67/124)**. 일반심사 상품은 회사 공통 표준 질문표(표준사업방법서, 보험업감독업무시행세칙 별표14)를 써서 상품 서류에 없다 → 화면에서 "자동으로 못 뽑은 상품"으로 원문 링크만.
+- 보험사별 목록 얻는 법: 삼성화재 `VH.HDIF0114.do`(위 참고), DB손보 `POST /insuPcPbanFindProductStep5_AX.do` JSON `{searchCheck:"0",keyword}` → `BIZ_MDDC_FINM`, 내려받기 `/cYakgwanDown.do?FilePath=InsProduct/<파일>`, KB손보 `POST /CG802030001.ec`(EUC-KR 폼, 10개씩 쪽) → 상세 `POST /CG802030002.ec` → 사업방법서 파일명 `_2`, 내려받기 `/CG802030003.ec?fileNm=`(파일명 EUC-KR 인코딩).
+- 사이트 화면: `src/components/noticeQuestions/NoticeQuestionsApp.tsx`, 사이드바 "고지질문 비교". 자료는 `public/notice-questions.json`(공시자료에서 뽑은 질문 구조만, 원문 글자 없음). **지금은 수집기 결과를 사람이(Claude가) 복사해 넣는다. 매달 자동 반영은 아직 안 됨.**
+- 남은 일: ① 나머지 7곳(현대해상·메리츠화재·삼성생명·한화생명·교보생명·신한라이프·미래에셋생명) 목록 함수 추가 ② 일반심사 표준 질문표 넣기(출처: 표준사업방법서) ③ 수집기 → 사이트 자동 반영(예: 수집기가 Supabase에 올리고 사이트 API가 읽기, Supabase 키를 notice-collector Secrets에 넣는 일은 사용자 필요) ④ 병력 검색 규칙 다듬기(설계사 검토).
