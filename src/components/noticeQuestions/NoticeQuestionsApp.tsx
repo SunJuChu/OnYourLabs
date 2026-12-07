@@ -1,17 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Search,
-  ClipboardList,
   ExternalLink,
   AlertTriangle,
   Loader2,
   Plus,
-  Trash2,
+  X,
   CheckCircle2,
-  XCircle,
   ChevronDown,
   ChevronUp,
-  Filter,
 } from 'lucide-react';
 
 // 보험사 공시실 고지질문(계약 전 알릴 의무 사항) 비교·병력 검색 화면
@@ -39,15 +36,28 @@ interface Product {
 }
 interface Bundle { updatedAt: string; insurers: string[]; tables: Record<string, QTable>; products: Product[] }
 
+// 색은 마이슈어 디자인 지침(앵글, 2026-12-07) 3절 토큰 값을 따른다.
+// OnYourLabs에는 아직 토큰 파일이 없어 이 화면 안에 상수로 둔다.
 const C = {
-  primary: '#0891b2',
-  navy: '#0d2461',
-  ink: '#1a2540',
-  muted: '#5b6782',
-  border: '#dfe6ef',
-  soft: '#e6f7fb',
-  warn: '#f59e0b',
+  primary: '#006FB8',      // 버튼·링크·포커스
+  primaryHover: '#005A96',
+  inkDeep: '#0F2A6E',      // 제목 잉크
+  ink: '#1A2540',          // 본문
+  muted: '#46526C',        // 보조 글자
+  border: '#DFE6EF',
+  input: '#C3CEDC',
+  soft: '#E6F7FB',         // 옅은 강조(선택 상태)
+  mutedBg: '#EBF0F5',
+  canvas: '#F4F7FA',
+  verify: '#047857',
+  caution: '#E11D48',
+  cautionInk: '#BE123C',
+  cautionText: '#881337',
+  cautionSoft: '#FFF1F2',
 };
+
+// 2026-12-07 → 2026.12.07 (지침 D-DATA-20·21)
+const dot = (d: string) => (d || '').replace(/^(\d{4})-?(\d{2})-?(\d{2}).*$/, '$1.$2.$3');
 
 const KINDS = ['간편고지', '일반심사', '유병력자실손', '실손'];
 
@@ -147,45 +157,27 @@ function evaluate(t: QTable, events: HEvent[]) {
 }
 
 // ---------- 작은 표시 조각 ----------
-function PeriodChip({ p }: { p: Period | null }) {
-  if (!p) return null;
-  const t = p.unit === '현재' ? '현재' : `${p.n}${p.unit}`;
-  return (
-    <span className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-black whitespace-nowrap"
-      style={{ background: C.navy, color: '#fff' }}>{t}</span>
-  );
+function periodText(p: Period | null) {
+  if (!p) return '';
+  return p.unit === '현재' ? '현재' : `최근 ${p.n}${p.unit}`;
 }
 
 function QuestionRow({ q }: { q: Question }) {
   return (
-    <li className="py-2 border-t first:border-t-0" style={{ borderColor: C.border }}>
-      <div className="flex items-start gap-2">
-        <span className="text-[11px] font-black text-slate-400 w-5 shrink-0 pt-0.5">{q.no}.</span>
-        <div className="space-y-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <PeriodChip p={q.period} />
-            {q.condition && (
-              <span className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold"
-                style={{ background: '#fef3c7', color: '#92400e' }}>
-                {q.condition} 가입 시에만
-              </span>
-            )}
-          </div>
-          <p className="text-[12.5px] leading-relaxed" style={{ color: C.ink }}>{q.text}</p>
+    <li className="py-3 border-t first:border-t-0" style={{ borderColor: C.border }}>
+      <div className="flex items-start gap-3">
+        <span className="text-[15px] font-bold w-6 shrink-0 tabular-nums" style={{ color: C.muted }}>{q.no}.</span>
+        <div className="space-y-1.5 min-w-0">
+          <p className="text-sm font-semibold" style={{ color: C.inkDeep }}>
+            {periodText(q.period)}
+            {q.condition && <span style={{ color: C.muted }}> · {q.condition}을(를) 넣을 때만 묻는 질문</span>}
+          </p>
+          <p className="text-base leading-relaxed" style={{ color: C.ink }}>{q.text}</p>
           {q.acts.length > 0 && (
-            <div className="flex flex-wrap gap-1">
-              {q.acts.map(a => (
-                <span key={a} className="text-[10.5px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">{a}</span>
-              ))}
-            </div>
+            <p className="text-[15px]" style={{ color: C.muted }}>의료행위: {q.acts.join(', ')}</p>
           )}
           {q.diseases.length > 0 && (
-            <div className="flex flex-wrap gap-1">
-              {q.diseases.map(d => (
-                <span key={d} className="text-[10.5px] px-1.5 py-0.5 rounded font-semibold"
-                  style={{ background: C.soft, color: C.primary }}>{d}</span>
-              ))}
-            </div>
+            <p className="text-[15px]" style={{ color: C.muted }}>해당 질병: {q.diseases.join(', ')}</p>
           )}
         </div>
       </div>
@@ -200,55 +192,71 @@ function TableCard({ id, t, products, open, onToggle, verdict }: {
   const insurers = Array.from(new Set(products.map(p => p.insurer)));
   const ok = verdict && verdict.core.length === 0;
   return (
-    <div className="bg-white rounded-2xl border shadow-sm overflow-hidden" style={{ borderColor: C.border }}>
-      <button type="button" onClick={onToggle} className="w-full text-left px-4 py-3 flex items-start gap-3 cursor-pointer hover:bg-slate-50">
-        {verdict && (ok
-          ? <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-500" />
-          : <XCircle className="w-5 h-5 shrink-0 mt-0.5 text-rose-400" />)}
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {insurers.map(i => (
-              <span key={i} className="text-[10px] font-black px-1.5 py-0.5 rounded" style={{ background: C.navy, color: '#fff' }}>{i}</span>
-            ))}
-            <span className="text-[13px] font-black" style={{ color: C.ink }}>
-              {t.code || t.signature || '계약 전 알릴 의무 사항'}
-            </span>
+    <div className="bg-white rounded-2xl overflow-hidden"
+      style={{ boxShadow: '0 1px 2px 0 rgb(15 42 110 / 0.06), 0 0 0 1px rgb(15 42 110 / 0.05)' }}>
+      <button type="button" onClick={onToggle} aria-expanded={open}
+        className="w-full text-left px-5 py-4 flex items-start gap-3 cursor-pointer min-h-[44px] hover:bg-[#F4F7FA]">
+        <div className="flex-1 min-w-0 space-y-1">
+          <p className="text-sm font-semibold" style={{ color: C.muted }}>{insurers.join(', ')}</p>
+          <p className="text-lg font-bold" style={{ color: C.inkDeep }}>
+            {t.code || t.signature || '계약 전 알릴 의무 사항'}
             {t.label && t.label !== t.code && (
-              <span className="text-[11px] text-slate-500 font-semibold">{t.label}</span>
+              <span className="text-[15px] font-semibold ml-2" style={{ color: C.muted }}>{t.label}</span>
             )}
-          </div>
-          <p className="text-[11px] mt-1 font-semibold" style={{ color: C.muted }}>
-            기본 질문 기간: {t.signature || '-'} · 이 질문표를 쓰는 상품 {products.length}개
           </p>
-          {verdict && !ok && (
-            <p className="text-[11px] mt-1 font-bold text-rose-500">
-              걸리는 질문: {verdict.core.map(q => `${q.no}번`).join(', ')}
+          <p className="text-[15px]" style={{ color: C.muted }}>
+            기본 질문 기간 {t.signature || '-'}, 이 질문표를 쓰는 상품 {products.length}개
+          </p>
+          {verdict && (ok ? (
+            <p className="text-[15px] font-bold flex items-center gap-1.5" style={{ color: C.verify }}>
+              <CheckCircle2 className="w-5 h-5" />입력한 병력에 걸리는 기본 질문이 없어요
             </p>
-          )}
+          ) : (
+            <p className="text-[15px] font-bold" style={{ color: C.ink }}>
+              걸리는 질문 {verdict.core.map(q => `${q.no}번`).join(', ')}
+            </p>
+          ))}
           {verdict && Object.keys(verdict.cond).length > 0 && (
-            <p className="text-[11px] mt-0.5 font-bold" style={{ color: '#b45309' }}>
-              {Object.keys(verdict.cond).join(', ')}은(는) 빼고 가입해야 함
+            <p className="text-[15px]" style={{ color: C.ink }}>
+              {Object.keys(verdict.cond).join(', ')}은(는) 넣으면 추가 질문에 걸려요
             </p>
           )}
         </div>
-        {open ? <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" /> : <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />}
+        {open ? <ChevronUp className="w-5 h-5 shrink-0 mt-1" style={{ color: C.muted }} aria-hidden />
+          : <ChevronDown className="w-5 h-5 shrink-0 mt-1" style={{ color: C.muted }} aria-hidden />}
       </button>
       {open && (
-        <div className="px-4 pb-4 space-y-3">
+        <div className="px-5 pb-5 space-y-4">
           <ul>{t.questions.map(q => <QuestionRow key={`${id}-${q.no}-${q.text.slice(0, 10)}`} q={q} />)}</ul>
-          <div className="rounded-xl p-3 space-y-1.5" style={{ background: '#f8fafc' }}>
-            <p className="text-[11px] font-black text-slate-500">이 질문표를 쓰는 상품 (원문 사업방법서)</p>
-            {products.map(p => (
-              <a key={p.docUrl + p.product} href={p.docUrl} target="_blank" rel="noreferrer"
-                className="flex items-start gap-1.5 text-[11.5px] hover:underline" style={{ color: C.primary }}>
-                <ExternalLink className="w-3 h-3 mt-0.5 shrink-0" />
-                <span><b>{p.insurer}</b> {p.product}{p.saleStart ? ` (판매 ${p.saleStart})` : ''}</span>
-              </a>
-            ))}
+          <div className="space-y-2">
+            <p className="text-sm font-semibold" style={{ color: C.muted }}>이 질문표를 쓰는 상품 (원문 사업방법서)</p>
+            <ul className="space-y-1">
+              {products.map(p => (
+                <li key={p.docUrl + p.product}>
+                  <a href={p.docUrl} target="_blank" rel="noreferrer"
+                    className="flex items-start gap-2 text-[15px] underline underline-offset-2 py-1.5 min-h-[44px]"
+                    style={{ color: C.primary }}>
+                    <ExternalLink className="w-5 h-5 shrink-0" aria-hidden />
+                    <span>{p.insurer} {p.product}{p.saleStart ? ` (판매 시작 ${dot(p.saleStart)})` : ''}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+// 거르기 단추: 활성은 옅은 파랑 (지침 D-COMP-06·07)
+function FilterChip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={on}
+      className="text-[15px] font-semibold px-4 min-h-[44px] rounded-lg border cursor-pointer"
+      style={on ? { background: C.soft, color: C.primary, borderColor: C.primary } : { background: '#fff', color: C.muted, borderColor: C.input }}>
+      {children}
+    </button>
   );
 }
 
@@ -269,10 +277,9 @@ export default function NoticeQuestionsApp() {
     fetch('/notice-questions.json')
       .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then((d: Bundle) => setData(d))
-      .catch(e => setErr(`고지질문 자료를 불러오지 못했어요 (${e.message})`));
+      .catch(() => setErr('고지질문 자료를 불러오지 못했어요. 잠시 뒤 화면을 새로 고쳐 주세요.'));
   }, []);
 
-  // 질문표 → 상품들 (필터 적용)
   const groups = useMemo(() => {
     if (!data) return [] as { id: string; t: QTable; products: Product[] }[];
     const kw = q.trim();
@@ -309,141 +316,168 @@ export default function NoticeQuestionsApp() {
     set(arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v]);
 
   if (err) {
-    return <div className="p-6 rounded-2xl bg-rose-50 text-rose-600 text-sm font-bold">{err}</div>;
+    return (
+      <div role="alert" className="p-5 rounded-xl border bg-white text-base" style={{ borderColor: '#B42318', color: '#B42318' }}>{err}</div>
+    );
   }
   if (!data) {
-    return <div className="p-10 flex items-center justify-center gap-2 text-slate-400 text-sm"><Loader2 className="w-4 h-4 animate-spin" />고지질문 자료 불러오는 중</div>;
+    return (
+      <div className="p-10 flex items-center justify-center gap-2 text-base" style={{ color: C.muted }}>
+        <Loader2 className="w-5 h-5 animate-spin" aria-hidden />고지질문 자료를 불러오는 중이에요
+      </div>
+    );
   }
 
   const shown = tab === 'finder' ? (onlyOk && events.length ? judged.filter(g => g.v.core.length === 0) : judged) : groups;
+  const okCount = judged.filter(g => g.v.core.length === 0).length;
+  const fieldCls = 'px-3 min-h-[44px] rounded-lg border text-base bg-white';
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-slate-200 pb-4">
-        <div>
-          <h1 className="text-xl font-black text-slate-800 flex items-center gap-2">
-            <ClipboardList className="w-5 h-5" style={{ color: C.primary }} />
-            보험사 고지질문 비교
-          </h1>
-          <p className="text-xs text-slate-400 mt-1 font-semibold">
-            각 보험사 공시실 사업방법서의 「계약 전 알릴 의무 사항」을 모아 질문표별로 정리했어요. 자료 기준일 {data.updatedAt}
+    <div className="space-y-6" style={{ color: C.ink }}>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b" style={{ borderColor: C.border }}>
+        <div className="space-y-1.5">
+          <h1 className="text-[26px] font-extrabold tracking-tight" style={{ color: C.inkDeep }}>보험사 고지질문 비교</h1>
+          <p className="text-[15px]" style={{ color: C.muted }}>
+            보험사 공시실 사업방법서의 「계약 전 알릴 의무 사항」을 질문표별로 모았어요. 자료 기준일 {dot(data.updatedAt)}
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl text-[12px] font-bold w-full md:w-auto">
-          <button onClick={() => setTab('compare')} className={`px-3 py-1.5 rounded-lg cursor-pointer ${tab === 'compare' ? 'bg-white shadow-xs' : 'text-slate-500'}`} style={tab === 'compare' ? { color: C.primary } : {}}>질문표 비교</button>
-          <button onClick={() => setTab('finder')} className={`px-3 py-1.5 rounded-lg cursor-pointer ${tab === 'finder' ? 'bg-white shadow-xs' : 'text-slate-500'}`} style={tab === 'finder' ? { color: C.primary } : {}}>병력으로 찾기</button>
+        <div role="tablist" className="grid grid-cols-2 gap-1 p-1 rounded-xl w-full md:w-auto" style={{ background: C.mutedBg }}>
+          {([['compare', '질문표 비교'], ['finder', '병력으로 찾기']] as const).map(([k, label]) => (
+            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+              className="px-4 min-h-[44px] rounded-lg text-[15px] font-semibold cursor-pointer"
+              style={tab === k ? { background: '#fff', color: C.inkDeep, boxShadow: '0 1px 2px 0 rgb(15 42 110 / 0.06)' } : { color: C.muted }}>
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* 필터 */}
-      <div className="bg-white rounded-2xl border p-4 space-y-3" style={{ borderColor: C.border }}>
-        <div className="flex items-center gap-2 text-[11px] font-black text-slate-400"><Filter className="w-3.5 h-3.5" />조건</div>
-        <div className="flex flex-wrap gap-1.5">
-          {data.insurers.map(i => (
-            <button key={i} onClick={() => toggle(insurers, i, setInsurers)}
-              className="text-[11.5px] font-bold px-2.5 py-1 rounded-full border cursor-pointer"
-              style={insurers.includes(i) ? { background: C.navy, color: '#fff', borderColor: C.navy } : { color: C.muted, borderColor: C.border }}>
-              {i}
-            </button>
-          ))}
-          <span className="text-[11px] text-slate-400 self-center">{insurers.length ? '' : '(전체 보험사)'}</span>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {KINDS.map(k => (
-            <button key={k} onClick={() => toggle(kinds, k, setKinds)}
-              className="text-[11.5px] font-bold px-2.5 py-1 rounded-full border cursor-pointer"
-              style={kinds.includes(k) ? { background: C.primary, color: '#fff', borderColor: C.primary } : { color: C.muted, borderColor: C.border }}>
-              {k}
-            </button>
-          ))}
-        </div>
+      {/* 조건 */}
+      <section className="space-y-3">
         <div className="relative">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="상품명으로 찾기 (예: 3.10.5, 새로고침, 치매)"
-            className="w-full pl-9 pr-3 py-2 text-[13px] rounded-xl border outline-none focus:ring-2" style={{ borderColor: C.border }} />
+          <Search className="w-5 h-5 absolute left-3 top-3" style={{ color: C.muted }} aria-hidden />
+          <input value={q} onChange={e => setQ(e.target.value)} aria-label="상품명으로 찾기"
+            placeholder="상품명으로 찾기 (예: 3.10.5, 새로고침, 치매)"
+            className={`w-full pl-10 ${fieldCls}`} style={{ borderColor: C.input }} />
         </div>
-      </div>
+        <div className="flex flex-wrap gap-2" aria-label="보험사">
+          {data.insurers.map(i => (
+            <FilterChip key={i} on={insurers.includes(i)} onClick={() => toggle(insurers, i, setInsurers)}>{i}</FilterChip>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2" aria-label="상품 종류">
+          {KINDS.map(k => (
+            <FilterChip key={k} on={kinds.includes(k)} onClick={() => toggle(kinds, k, setKinds)}>{k}</FilterChip>
+          ))}
+        </div>
+        <p className="text-sm" style={{ color: C.muted }}>보험사를 고르지 않으면 모든 보험사를 보여 줘요.</p>
+      </section>
 
       {tab === 'finder' && (
-        <div className="bg-white rounded-2xl border p-4 space-y-3" style={{ borderColor: C.border }}>
-          <p className="text-[12px] font-black" style={{ color: C.ink }}>고객 병력 입력</p>
+        <section className="bg-white rounded-2xl p-5 space-y-4"
+          style={{ boxShadow: '0 1px 2px 0 rgb(15 42 110 / 0.06), 0 0 0 1px rgb(15 42 110 / 0.05)' }}>
+          <h2 className="text-lg font-bold" style={{ color: C.inkDeep }}>고객 병력 넣기</h2>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-            <select value={draft.type} onChange={e => setDraft({ ...draft, type: e.target.value as EventType })}
-              className="px-2 py-2 rounded-xl border text-[12.5px]" style={{ borderColor: C.border }}>
-              {EVENT_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
-            </select>
-            <select value={draft.disease} onChange={e => setDraft({ ...draft, disease: e.target.value })}
-              className="px-2 py-2 rounded-xl border text-[12.5px]" style={{ borderColor: C.border }}>
-              {DISEASES.map(d => <option key={d} value={d}>{d}</option>)}
-            </select>
-            <div className="flex items-center gap-1.5">
-              <input type="number" min={0} max={240} value={draft.months}
+            <label className="flex flex-col gap-1 text-sm font-semibold" style={{ color: C.muted }}>
+              무엇을 받았나요
+              <select value={draft.type} onChange={e => setDraft({ ...draft, type: e.target.value as EventType })}
+                className={fieldCls} style={{ borderColor: C.input, color: C.ink }}>
+                {EVENT_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1 text-sm font-semibold" style={{ color: C.muted }}>
+              어떤 병으로
+              <select value={draft.disease} onChange={e => setDraft({ ...draft, disease: e.target.value })}
+                className={fieldCls} style={{ borderColor: C.input, color: C.ink }}>
+                {DISEASES.map(d => <option key={d} value={d}>{d}</option>)}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1 text-sm font-semibold" style={{ color: C.muted }}>
+              몇 개월 전
+              <input type="number" inputMode="numeric" min={0} max={240} value={draft.months}
                 onChange={e => setDraft({ ...draft, months: Math.max(0, Number(e.target.value) || 0) })}
-                className="w-20 px-2 py-2 rounded-xl border text-[12.5px]" style={{ borderColor: C.border }} />
-              <span className="text-[12px] text-slate-500 font-semibold">개월 전</span>
+                className={fieldCls} style={{ borderColor: C.input, color: C.ink }} />
+            </label>
+            <div className="flex items-end">
+              <button type="button" onClick={() => setEvents([...events, { ...draft, id: Date.now() }])}
+                className="w-full flex items-center justify-center gap-1.5 rounded-lg text-white text-base font-semibold min-h-[48px] cursor-pointer hover:opacity-95"
+                style={{ background: C.primary }}>
+                <Plus className="w-5 h-5" aria-hidden />병력 넣기
+              </button>
             </div>
-            <button onClick={() => setEvents([...events, { ...draft, id: Date.now() }])}
-              className="flex items-center justify-center gap-1 rounded-xl text-white text-[12.5px] font-bold py-2 cursor-pointer"
-              style={{ background: C.primary }}>
-              <Plus className="w-4 h-4" />추가
-            </button>
           </div>
           {events.length > 0 ? (
-            <ul className="flex flex-wrap gap-1.5">
+            <ul className="space-y-1">
               {events.map(e => (
-                <li key={e.id} className="flex items-center gap-1 text-[11.5px] font-bold px-2 py-1 rounded-lg" style={{ background: C.soft, color: C.navy }}>
-                  {e.months}개월 전 · {e.disease} · {EVENT_TYPES.find(t => t.id === e.type)?.label}
-                  <button onClick={() => setEvents(events.filter(x => x.id !== e.id))} className="cursor-pointer" title="삭제">
-                    <Trash2 className="w-3.5 h-3.5 text-slate-400 hover:text-rose-500" />
+                <li key={e.id} className="flex items-center justify-between gap-2 text-base border-b py-1.5" style={{ borderColor: C.border }}>
+                  <span>{e.months}개월 전 {EVENT_TYPES.find(t => t.id === e.type)?.label} ({e.disease})</span>
+                  <button type="button" onClick={() => setEvents(events.filter(x => x.id !== e.id))}
+                    className="flex items-center gap-1 text-[15px] font-semibold min-h-[44px] px-2 cursor-pointer" style={{ color: C.primary }}>
+                    <X className="w-5 h-5" aria-hidden />빼기
                   </button>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-[11.5px] text-slate-400">예: "18개월 전 · 기타 질병·상해 · 입원". 병력을 넣으면 걸리지 않는 질문표부터 보여 줘요.</p>
+            <p className="text-[15px]" style={{ color: C.muted }}>
+              예를 들어 18개월 전에 입원했다면 "입원", "기타 질병·상해", 18을 넣어 주세요. 넣은 병력에 걸리지 않는 질문표부터 보여 줘요.
+            </p>
           )}
-          <label className="flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-500 cursor-pointer select-none">
-            <input type="checkbox" checked={onlyOk} onChange={e => setOnlyOk(e.target.checked)} />
+          <label className="flex items-center gap-2 text-[15px] cursor-pointer select-none min-h-[44px]">
+            <input type="checkbox" className="w-5 h-5" checked={onlyOk} onChange={e => setOnlyOk(e.target.checked)} />
             걸리지 않는 질문표만 보기
           </label>
-          <div className="flex items-start gap-2 rounded-xl p-3 text-[11.5px] leading-relaxed" style={{ background: '#fffbeb', color: '#92400e' }}>
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>
-              참고용 1차 선별이에요. 질문 문장을 기계로 나눈 결과라 빠지거나 넓게 잡힌 부분이 있을 수 있고,
-              실제 가입 여부는 보험사 심사로 정해져요. 고객 안내 전에는 펼쳐서 질문 원문과 원문 PDF를 꼭 확인하세요.
-            </span>
+          <div className="flex items-start gap-2 rounded-xl p-4 border" style={{ background: C.cautionSoft, borderColor: C.caution }}>
+            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" style={{ color: C.cautionInk }} aria-hidden />
+            <div className="space-y-1">
+              <p className="text-[15px] font-bold" style={{ color: C.cautionInk }}>유의사항</p>
+              <p className="text-[15px] leading-relaxed" style={{ color: C.cautionText }}>
+                질문 문장을 기계로 나눈 참고용 1차 선별이에요. 빠지거나 넓게 잡힌 질문이 있을 수 있고, 실제 가입 여부는 보험사 심사로 정해져요.
+                고객에게 말하기 전에 질문표를 펼쳐 원문과 원문 PDF를 꼭 확인해 주세요.
+              </p>
+            </div>
           </div>
+        </section>
+      )}
+
+      <p className="text-[15px] font-semibold" style={{ color: C.muted }}>
+        {tab === 'finder' && events.length > 0
+          ? `질문표 ${judged.length}종 중 걸리지 않는 질문표 ${okCount}종`
+          : `질문표 ${shown.length}종`}
+      </p>
+
+      {shown.length === 0 ? (
+        <p className="text-base py-6" style={{ color: C.muted }}>
+          {q.trim() ? `'${q.trim()}'에 맞는 질문표가 없어요.` : '이 조건에 맞는 질문표가 없어요.'}
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {shown.map(g => (
+            <TableCard key={g.id} id={g.id} t={g.t} products={g.products}
+              open={!!open[g.id]} onToggle={() => setOpen({ ...open, [g.id]: !open[g.id] })}
+              verdict={tab === 'finder' && events.length ? (g as { v: ReturnType<typeof evaluate> }).v : undefined} />
+          ))}
         </div>
       )}
 
-      <p className="text-[12px] font-bold text-slate-500">
-        질문표 {shown.length}종
-        {tab === 'finder' && events.length > 0 && ` (전체 ${judged.length}종 중 걸리지 않는 것 ${judged.filter(g => g.v.core.length === 0).length}종)`}
-      </p>
-
-      <div className="space-y-2.5">
-        {shown.map(g => (
-          <TableCard key={g.id} id={g.id} t={g.t} products={g.products}
-            open={!!open[g.id]} onToggle={() => setOpen({ ...open, [g.id]: !open[g.id] })}
-            verdict={tab === 'finder' && events.length ? (g as { v: ReturnType<typeof evaluate> }).v : undefined} />
-        ))}
-      </div>
-
       {tab === 'compare' && noTable.length > 0 && (
-        <details className="bg-white rounded-2xl border p-4" style={{ borderColor: C.border }}>
-          <summary className="text-[12px] font-bold text-slate-500 cursor-pointer">
-            질문표를 아직 자동으로 못 뽑은 상품 {noTable.length}개 (원문 확인)
+        <details className="rounded-xl border bg-white p-5" style={{ borderColor: C.border }}>
+          <summary className="text-[15px] font-semibold cursor-pointer min-h-[44px] flex items-center" style={{ color: C.inkDeep }}>
+            질문표를 자동으로 못 뽑은 상품 {noTable.length}개
           </summary>
-          <ul className="mt-2 space-y-1">
+          <p className="text-[15px] mt-2" style={{ color: C.muted }}>
+            일반심사 상품은 대부분 회사 공통 질문표를 써서 상품 서류에 따로 실려 있지 않아요. 원문에서 확인해 주세요.
+          </p>
+          <ul className="mt-2">
             {noTable.map(p => (
               <li key={p.docUrl + p.product}>
-                <a href={p.docUrl} target="_blank" rel="noreferrer" className="text-[11.5px] hover:underline" style={{ color: C.primary }}>
-                  <b>{p.insurer}</b> {p.product}
+                <a href={p.docUrl} target="_blank" rel="noreferrer"
+                  className="block text-[15px] underline underline-offset-2 py-2" style={{ color: C.primary }}>
+                  {p.insurer} {p.product}
                 </a>
               </li>
             ))}
           </ul>
-          <p className="text-[11px] text-slate-400 mt-2">일반심사 상품은 대부분 회사 공통(표준) 질문표를 써서 상품 서류에 따로 실려 있지 않아요.</p>
         </details>
       )}
     </div>
