@@ -116,4 +116,5 @@
 - **고지질문 원문은 약관·상품요약서에는 없고 사업방법서 [별첨2] "계약 전 알릴 의무 사항"에 있다.** 특약 가입 시 추가 질문(예: 간·폐·신장 보장 가입 시 4~5번)이 붙는 경우가 있어 데이터에 "추가 질문 조건"을 둬야 한다.
 - 삼성화재(완료 확인): 공시 목록은 `POST https://www.samsungfire.com/vh/data/VH.HDIF0114.do`, 폼 값 `header={"tranId":"VH.HDIF0114"}`, `body={"kwd":"간편","cate":"","from":"","to":""}`. 결과의 `saleEnDt=99991231`이 판매중. 파일 `prdfilename1`=약관, `prdfilename2`=사업방법서, `prdfilename3`=상품요약서. 2026-12 기준 '간편' 판매중 40건.
 - GitHub 서버(해외) 접속 점검 결과: 삼성화재·DB손보·KB손보·메리츠화재·삼성생명·신한라이프·미래에셋생명 접속됨. **현대해상(연결 실패)·한화생명(시간 초과)·교보생명(403)은 막힘** → 이 3곳은 데스크톱 PC(`C:\MySure작업`)에서 수집하거나 수동 보완 필요.
+- **2026-12-07 해결: 집 우분투 PC를 비공개 저장소 `SunJuChu/notice-collector`의 GitHub 실행기(self-hosted runner, 서비스 등록)로 연결.** 이 PC에서는 10곳 모두 접속됨(현대해상은 `curl -L` 없이 200). 수집 작업은 `runs-on: self-hosted`로 notice-collector에서 돌린다. 공개 저장소(OnYourLabs)에는 실행기를 연결하지 않는다(외부 코드 실행 위험). PC에 poppler-utils 설치됨.
 - Claude 작업 환경에서는 보험사 사이트와 GitHub 결과 파일 저장소에 직접 접속이 안 된다. 그래서 수집·글자 추출은 GitHub Actions(`.github/workflows/notice-probe.yml`, `scripts/notice/`)에서 돌리고 결과는 실행 기록(로그)으로 확인한다. pdftotext(poppler-utils)로 추출하면 표 모양이 잘 유지된다.
