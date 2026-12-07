@@ -126,3 +126,12 @@
 - 보험사별 목록 얻는 법: 삼성화재 `VH.HDIF0114.do`(위 참고), DB손보 `POST /insuPcPbanFindProductStep5_AX.do` JSON `{searchCheck:"0",keyword}` → `BIZ_MDDC_FINM`, 내려받기 `/cYakgwanDown.do?FilePath=InsProduct/<파일>`, KB손보 `POST /CG802030001.ec`(EUC-KR 폼, 10개씩 쪽) → 상세 `POST /CG802030002.ec` → 사업방법서 파일명 `_2`, 내려받기 `/CG802030003.ec?fileNm=`(파일명 EUC-KR 인코딩).
 - 사이트 화면: `src/components/noticeQuestions/NoticeQuestionsApp.tsx`, 사이드바 "고지질문 비교". 자료는 `public/notice-questions.json`(공시자료에서 뽑은 질문 구조만, 원문 글자 없음). **지금은 수집기 결과를 사람이(Claude가) 복사해 넣는다. 매달 자동 반영은 아직 안 됨.**
 - 남은 일: ① 나머지 7곳(현대해상·메리츠화재·삼성생명·한화생명·교보생명·신한라이프·미래에셋생명) 목록 함수 추가 ② 일반심사 표준 질문표 넣기(출처: 표준사업방법서) ③ 수집기 → 사이트 자동 반영(예: 수집기가 Supabase에 올리고 사이트 API가 읽기, Supabase 키를 notice-collector Secrets에 넣는 일은 사용자 필요) ④ 병력 검색 규칙 다듬기(설계사 검토).
+
+## 9. 소식지 서버 전환 (2026-12-07 밤 시작)
+
+- 소식지는 **구글 드라이브 대신 Supabase 비공개 버킷 `newsletters`**에서 보여 준다. 사용자 결정: 새 소식지는 **집 우분투 PC `~/소식지/생명보험`, `~/소식지/손해보험`(하위 폴더 허용)**에 넣는다. "교안"이 이름에 든 파일은 교육자료로 분류(사이트에서 교안은 준비중).
+- 수집기 `notice-collector/scripts/newsletter.py`(워크플로 `newsletter.yml`, 매일 21시 KST + trigger/newsletter 변경 시): PDF를 `<연-월>/<내용해시>.pdf`로 올리고(48MB 넘으면 ghostscript로 줄임), Gemini Files API로 요약(모델 gemini-3.5-flash 우선), 목록·요약을 버킷의 `index.json`에 저장. 이미 요약한 파일은 건너뜀(FORCE=1이면 다시).
+- 요약 지시문은 마이슈어 디자인 지침(앵글, 프로젝트 문서 design/…)에 맞춤: 근거 쪽 "(n쪽)" 표기, 과장 표현 금지, 비교·추천 금지, 합니다체.
+- 사이트: `api/newsletters/list.ts`(로그인 확인 → index.json을 기존 Newsletter 모양으로), `api/newsletters/pdf.ts`(로그인 확인 → 1시간 서명 주소로 302). 앱의 'drive' 모드가 이제 서버 소식지를 뜻한다(값 이름은 그대로, 화면 글자는 "이번 달 소식지"). 구글 로그인에서 drive.readonly 권한 요청을 뺐다. 실시간 재분석 버튼은 숨김.
+- 고지질문 자동 반영: 수집기 collect.yml이 `build.py` 후 `publish_notice.py`로 버킷 `notice-data/notice-questions.json`에 올리고, 사이트 `api/notice/data.ts`가 읽는다(로그인 불필요, 10분 캐시). 없으면 저장소의 public/notice-questions.json.
+- notice-collector GitHub Secrets: `SUPABASE_URL`(대시보드 API URL, 끝 /rest/v1은 코드가 정리), `SUPABASE_SECRET_KEY`(새 형식 sb_secret_), `GEMINI_API_KEY`(AQ로 시작하는 새 형식, 동작 확인). `check-keys.yml`로 값 출력 없이 점검 가능.
