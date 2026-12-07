@@ -135,3 +135,5 @@
 - 사이트: `api/newsletters/list.ts`(로그인 확인 → index.json을 기존 Newsletter 모양으로), `api/newsletters/pdf.ts`(로그인 확인 → 1시간 서명 주소로 302). 앱의 'drive' 모드가 이제 서버 소식지를 뜻한다(값 이름은 그대로, 화면 글자는 "이번 달 소식지"). 구글 로그인에서 drive.readonly 권한 요청을 뺐다. 실시간 재분석 버튼은 숨김.
 - 고지질문 자동 반영: 수집기 collect.yml이 `build.py` 후 `publish_notice.py`로 버킷 `notice-data/notice-questions.json`에 올리고, 사이트 `api/notice/data.ts`가 읽는다(로그인 불필요, 10분 캐시). 없으면 저장소의 public/notice-questions.json.
 - notice-collector GitHub Secrets: `SUPABASE_URL`(대시보드 API URL, 끝 /rest/v1은 코드가 정리), `SUPABASE_SECRET_KEY`(새 형식 sb_secret_), `GEMINI_API_KEY`(AQ로 시작하는 새 형식, 동작 확인). `check-keys.yml`로 값 출력 없이 점검 가능.
+- **2026-12-08 새벽 상태**: 12월 소식지 30개 중 20개 서버 등록, 16개 요약 완료. Gemini 키(AQ…)가 무료 한도(하루 약 20건, RESOURCE_EXHAUSTED)에 걸려 멈춤. 수집기는 한도에 걸리면 바로 멈추고 매일 21시 실행에서 남은 것을 이어서 처리한다. 한도를 늘리려면 사용자가 그 키의 Google Cloud 프로젝트에 결제를 켜야 함(비용 발생, 사용자 결정). Gemini 2.5 계열 모델은 이 키에서 404라 제외.
+- 사이트 main 배포 완료(2026-12-08): 소식지 서버 전환 + 고지질문 서버 자료. **로그인한 상태의 소식지 화면은 Claude가 직접 확인하지 못했다**(구글 로그인 필요). 사용자 확인 필요.
