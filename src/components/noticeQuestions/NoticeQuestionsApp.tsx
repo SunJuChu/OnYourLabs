@@ -334,17 +334,17 @@ export default function NoticeQuestionsApp() {
 
   return (
     <div className="space-y-6" style={{ color: C.ink }}>
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b" style={{ borderColor: C.border }}>
+      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4 pb-5 border-b" style={{ borderColor: C.border }}>
         <div className="space-y-1.5">
           <h1 className="text-[26px] font-extrabold tracking-tight" style={{ color: C.inkDeep }}>보험사 고지질문 비교</h1>
           <p className="text-[15px]" style={{ color: C.muted }}>
             보험사 공시실 사업방법서의 「계약 전 알릴 의무 사항」을 질문표별로 모았어요. 자료 기준일 {dot(data.updatedAt)}
           </p>
         </div>
-        <div role="tablist" className="grid grid-cols-2 gap-1 p-1 rounded-xl w-full md:w-auto" style={{ background: C.mutedBg }}>
+        <div role="tablist" className="grid grid-cols-2 gap-1 p-1 rounded-xl w-full xl:w-auto shrink-0" style={{ background: C.mutedBg }}>
           {([['compare', '질문표 비교'], ['finder', '병력으로 찾기']] as const).map(([k, label]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-              className="px-4 min-h-[44px] rounded-lg text-[15px] font-semibold cursor-pointer"
+              className="px-4 min-h-[44px] rounded-lg text-[15px] font-semibold cursor-pointer whitespace-nowrap"
               style={tab === k ? { background: '#fff', color: C.inkDeep, boxShadow: '0 1px 2px 0 rgb(15 42 110 / 0.06)' } : { color: C.muted }}>
               {label}
             </button>
@@ -377,7 +377,7 @@ export default function NoticeQuestionsApp() {
         <section className="bg-white rounded-2xl p-5 space-y-4"
           style={{ boxShadow: '0 1px 2px 0 rgb(15 42 110 / 0.06), 0 0 0 1px rgb(15 42 110 / 0.05)' }}>
           <h2 className="text-lg font-bold" style={{ color: C.inkDeep }}>고객 병력 넣기</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3">
             <label className="flex flex-col gap-1 text-sm font-semibold" style={{ color: C.muted }}>
               무엇을 받았나요
               <select value={draft.type} onChange={e => setDraft({ ...draft, type: e.target.value as EventType })}
