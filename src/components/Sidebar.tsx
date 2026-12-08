@@ -259,7 +259,7 @@ export default function Sidebar({
                 ) : (
                   <>
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                    오프라인
+                    로그인 전
                   </>
                 )}
               </span>
@@ -304,7 +304,7 @@ export default function Sidebar({
             ) : (
               <div className="space-y-3">
                 <p className="text-[11px] text-slate-500 leading-relaxed text-left">
-                  구글 클라우드 보안 토큰을 활용해 생명보험 및 손해보험 폴더의 PDF 파일에 접근합니다.
+                  승인된 구글 계정으로 로그인하면 이번 달 보험사 소식지 원문과 요약을 볼 수 있어요.
                 </p>
                 <button
                   onClick={() => onGoogleSignIn()}
@@ -316,7 +316,7 @@ export default function Sidebar({
                     <path fill="currentColor" opacity="0.8" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
                     <path fill="currentColor" opacity="0.95" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
                   </svg>
-                  <span>Google 로그인 연동</span>
+                  <span>구글로 로그인하기</span>
                 </button>
               </div>
             )}

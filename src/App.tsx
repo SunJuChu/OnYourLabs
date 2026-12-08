@@ -503,7 +503,7 @@ export default function App() {
         )}
 
         {/* Sidebar configured Client ID display if exists */}
-        {mode === 'drive' && customClientId && !googleAccessToken && (
+        {false && mode === 'drive' && customClientId && !googleAccessToken && (
           <div className="mx-6 mt-3 flex items-center justify-between bg-slate-100/60 rounded-xl border border-slate-250 px-4 py-2 text-[11px] text-slate-500">
             <span className="truncate max-w-lg">🔑 등록된 클라이언트 ID: <span className="font-mono bg-white border border-slate-200 p-0.5 rounded text-slate-650">{customClientId}</span></span>
             <button 
@@ -557,7 +557,7 @@ export default function App() {
               </h1>
               <p className="text-xs text-slate-400 mt-1 font-semibold">
                 {mode === 'drive'
-                  ? '실시간 연동된 최신 생명·손해보험 소식지를 한눈에 분석하고 영업에 활용하세요.'
+                  ? '이번 달 생명·손해보험 소식지를 요약과 원문으로 한눈에 보세요.'
                   : '등록된 최신 생명보험 및 손해보험 월간 개정 이슈 일람과 주력 상품에 최적화된 마케팅 기법을 한데 모았습니다.'}
               </p>
             </div>
