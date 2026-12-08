@@ -57,6 +57,7 @@ export const OUTPATIENT_TRANSPORT = 8000;
 
 export interface AutoInput {
   after2023: boolean;          // 사고일 2023.1.1 이후
+  after20260910?: boolean;     // 사고일 2026.9.10 이후 (경상환자 8주 검토 절차)
   accidentType: AccidentType;
   coverage: Coverage;
   grade: number;               // 1~14
@@ -156,6 +157,14 @@ export function calcAuto(i: AutoInput): AutoResult {
   const silsonTarget = won(cashMedical + offset);
 
   if (minorRule) notes.push('12~14급 경상: 대인배상Ⅰ 한도를 넘는 병원비 중 본인 과실만큼은 상대 보험에서 받지 못해요(별표3, 2023.1.1 이후 사고).');
+  if (g >= 11) {
+    if (i.after2023 && i.after20260910) {
+      notes.push('12~14급 경상: 8주를 넘겨 치료하려면 사고일부터 7주 안에 서류를 내고 자동차손해배상진흥원 검토를 받아야 해요. 검토에서 정한 기간의 실제 치료비만 보상해요(별표1, 2026.9.10 이후 사고).');
+    } else {
+      notes.push('12~14급 경상: 4주가 지나면 진단서에 적힌 치료기간 안의 실제 치료비를 보상해요(별표1).');
+    }
+    notes.push('향후치료비는 1~11급에만 지급하고 12~14급은 지급하지 않아요. 이 기준은 2026.9.10 이후 개정 약관으로 맺고 2026.10.25 이후 보험기간이 시작된 계약부터 적용돼요.');
+  }
   if (i.after2023 === false) notes.push('2022.12.31 이전 사고는 경상 예외 없이 병원비를 우선 보상해요. 자손·자상 한도는 지금 약관 기준이라 옛 계약과 다를 수 있어요.');
   if (i.coverage.startsWith('jasang') && i.accidentType === 'own_single') notes.push('자동차상해는 단독사고여도 위자료·휴업손해까지 급별 한도 안에서 지급해요.');
 

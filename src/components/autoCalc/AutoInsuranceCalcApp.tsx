@@ -9,7 +9,7 @@ import {
 const C = { primary: '#006FB8', ink: '#0F2A6E', muted: '#46526C', border: '#DFE6EF', soft: '#E6F7FB' };
 
 const EXAMPLE: AutoInput = {
-  after2023: true, accidentType: 'car_car', coverage: 'none', grade: 12, passengerRate: 0,
+  after2023: true, after20260910: false, accidentType: 'car_car', coverage: 'none', grade: 12, passengerRate: 0,
   otherFault: 0.6, medical: 2998640, lostIncomeManual: 1230460, inpatientDays: 0,
   dailyWage: DEFAULT_DAILY_WAGE, otherManual: 40000, outpatientVisits: 0,
 };
@@ -89,11 +89,15 @@ export default function AutoInsuranceCalcApp() {
               <h3 className="text-base font-bold">사고 정보</h3>
               <div>
                 <span className="block text-sm font-semibold mb-1">1. 사고 발생일</span>
-                <div className="grid grid-cols-2 gap-2">
-                  {[{ v: false, l: '2022.12.31 이전' }, { v: true, l: '2023.01.01 이후' }].map((o) => (
-                    <button key={o.l} onClick={() => set('after2023', o.v)}
-                      className="min-h-[44px] rounded-lg border text-sm font-semibold"
-                      style={inp.after2023 === o.v ? { borderColor: C.primary, background: C.soft, color: C.ink } : { borderColor: C.border, color: C.muted, background: '#fff' }}>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { a: false, b: false, l: '2022.12.31 이전' },
+                    { a: true, b: false, l: '2023.01.01~2026.09.09' },
+                    { a: true, b: true, l: '2026.09.10 이후' },
+                  ].map((o) => (
+                    <button key={o.l} onClick={() => setInp((p) => ({ ...p, after2023: o.a, after20260910: o.b }))}
+                      className="min-h-[44px] px-1 rounded-lg border text-sm font-semibold leading-tight"
+                      style={inp.after2023 === o.a && !!inp.after20260910 === o.b ? { borderColor: C.primary, background: C.soft, color: C.ink } : { borderColor: C.border, color: C.muted, background: '#fff' }}>
                       {o.l}
                     </button>
                   ))}
@@ -203,7 +207,7 @@ export default function AutoInsuranceCalcApp() {
             <section className="bg-white rounded-2xl border p-4 space-y-2 text-sm" style={{ borderColor: C.border, color: C.muted }}>
               <p>· 실손 청구 대상 = 병원비 중 본인이 낸 현금 + 병원비 우선보상으로 기타손해에서 상계된 금액이에요. 실손 표준약관은 자동차보험에서 받은 치료비를 과실상계 후 금액으로 빼요.</p>
               <p>· 상대가 무보험이면 본인의 무보험차상해·자동차상해로 병원비를 먼저 처리하고 상대에게 구상해요.</p>
-              <p>· 간병비, 향후치료비, 후유장해, 성형·치아는 계산에 넣지 않았어요.</p>
+              <p>· 간병비, 향후치료비, 후유장해, 성형·치아는 계산에 넣지 않았어요. 향후치료비는 2026.9.10 개정으로 1~11급에만 지급돼요.</p>
               <p>· 기준: KB손해보험 개인용자동차보험 약관(2026.12.11) 별표1·3·4·5, 자동차상해 특별약관. 다른 보험사나 옛 계약은 한도가 다를 수 있어요.</p>
               <button onClick={() => setShowTable((v) => !v)} className="min-h-[44px] px-4 rounded-lg border font-semibold bg-white" style={{ borderColor: C.border, color: C.primary }}>
                 {showTable ? '급별 한도표 닫기' : '급별 한도표 보기'}
