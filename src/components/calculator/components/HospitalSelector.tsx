@@ -128,11 +128,11 @@ export const HospitalSelector: React.FC<HospitalSelectorProps> = ({
           </div>
 
           {/* 5세대 전용: '병원/종합병원' 선택 시 실제 등급 세분화 (option c) */}
-          {generation === '5gen' && hospitalLevel === 'hospital' && (
+          {(generation === '4gen' || generation === '5gen') && hospitalLevel === 'hospital' && (
             <div className="mt-3 p-3 bg-purple-50/60 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-800 rounded-xl">
               <div className="flex items-start gap-1.5 mb-2 text-[11px] text-purple-700 dark:text-purple-300">
                 <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                <span>5세대는 "종합병원 이상"과 "의원/일반병원"의 최소공제액(1만원/2만원) 및 비중증 비급여 입원 300만원 한도 적용 여부가 다릅니다. 실제 방문 기관 등급을 선택해주세요.</span>
+                <span>4·5세대는 종합병원 이상과 일반병원의 급여 공제액(2만원/1만원)이 다릅니다. 실제 방문 기관 등급을 선택해 주세요.</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -155,7 +155,7 @@ export const HospitalSelector: React.FC<HospitalSelectorProps> = ({
                       : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300'
                   }`}
                 >
-                  종합병원 이상 (최소 2만원, 입원 300만원 한도 면제)
+                  종합병원 이상 (최소 2만원)
                 </button>
               </div>
             </div>
@@ -163,7 +163,7 @@ export const HospitalSelector: React.FC<HospitalSelectorProps> = ({
         </div>
       ) : (
         <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl text-xs text-amber-800 dark:text-amber-200">
-          * 처방 약제비는 병원급 구분 없이 1회당 정액 공제(1~3세대 5천~8천원, 4~5세대 8천~1만원)가 적용됩니다.
+          * 약국(처방조제비) 공제: 2세대 초기·선택형 8천원, 표준형 8천원과 20% 중 큰 금액, 4·5세대는 같은 날 진료와 합쳐 1회로 계산합니다.
         </div>
       )}
     </div>

@@ -63,7 +63,8 @@ export function calculateInsuranceRefund(input: CalculationInput): CalculationRe
 
   // --- Generation Specific Logic ---
   if (generation === '1gen') {
-    // 1세대 (구실손): 3대 비급여 구분 없음 (주계약에 통합)
+    // 1세대(~2009.9 가입): 표준약관이 없어 보험사·상품마다 다르다. 아래는 손해보험사 일반형 예시값.
+    notes.push('1세대는 표준약관 이전 상품이라 보험사·상품마다 보장 비율과 공제금액이 달라요. 아래는 손해보험사 일반형 예시이니 증권과 약관을 꼭 확인해 주세요.');
     if (medicalType === 'inpatient') {
       coveredDeductible = 0;
       uncoveredDeductible = 0;
@@ -86,125 +87,79 @@ export function calculateInsuranceRefund(input: CalculationInput): CalculationRe
         notes.push('1세대 약제비: 1회당 5,000원 정액 공제.');
       }
     }
-  } else if (generation === '2gen') {
-    // 2세대 (표준화 실손): 3대 비급여 구분 없음 (주계약에 통합)
+  } else if (generation === '2gen' || generation === '3gen') {
+    // 2·3세대: 실손의료보험 표준약관(보험업감독업무시행세칙 [별표 15]) 원문 기준
+    //  - 2009.10~2012.12 가입(2세대 초기): 입원 90% 보상(자기부담 10%), 통원은 정액 공제(의원 1만·병원 1.5만·상급 2만, 약국 8천)
+    //  - 2013.1 이후 가입(2세대 후기·3세대): 표준형 = 입원 80%, 통원 '정액 공제와 20% 중 큰 금액' / 선택형 = 입원 90%, 통원 정액 공제
+    //  - 입원 자기부담분이 연간 200만원을 넘으면 넘는 부분은 보상(연간 합산이라 1건 계산에는 반영하지 않고 안내만)
+    //  - 3세대(2017.4~): 도수·체외충격파·증식 / 비급여 주사 / 비급여 MRI는 기본형에서 빠지고 특약으로 '1회당 2만원과 30% 중 큰 금액' 공제
+    const early = generation === '2gen' && customOptions?.gen2Period === 'early';
+    const choice = !early && customOptions?.planType === 'choice';
+    const ratio = early || choice ? 0.1 : 0.2;           // 입원 자기부담 비율
+    const useRatioOutpatient = !early && !choice;        // 통원: 표준형만 '정액 vs 20%' 비교
+    const planLabel = generation === '2gen' && early ? '2009.10~2012.12 가입' : (choice ? '선택형' : '표준형');
+    // 3세대는 3대 비급여가 특약으로 분리, 2세대는 기본 계약에서 일반 비급여와 같이 보상
+    const specialInBasic = generation === '2gen' ? totalSpecialExpense : 0;
+
     if (medicalType === 'inpatient') {
-      coveredDeductible = Math.round(coveredSelfPaid * 0.1);
-      uncoveredDeductible = Math.round((uncoveredExpense + totalSpecialExpense) * 0.2);
-      notes.push('2세대 입원: 급여 10% 자기부담, 비급여 20% 자기부담.');
+      coveredDeductible = Math.round(coveredSelfPaid * ratio);
+      uncoveredDeductible = Math.round((uncoveredExpense + specialInBasic) * ratio);
+      notes.push(`${generation === '2gen' ? '2세대' : '3세대'}(${planLabel}) 입원: 급여·비급여 합계의 ${Math.round(ratio * 100)}% 자기부담. 1년 자기부담 합계가 200만원을 넘으면 넘는 부분은 보상돼요.`);
     } else if (medicalType === 'outpatient') {
-      const outpatientTotal = coveredSelfPaid + uncoveredExpense + totalSpecialExpense;
-      if (outpatientTotal > 0) {
-        const ratioDeductible = (coveredSelfPaid * 0.1) + ((uncoveredExpense + totalSpecialExpense) * 0.2);
-        
-        if (ratioDeductible >= minHospitalDeductible) {
-          coveredDeductible = Math.round(coveredSelfPaid * 0.1);
-          uncoveredDeductible = Math.round((uncoveredExpense + totalSpecialExpense) * 0.2);
-          notes.push(`2세대 외래: 비율 공제(${Math.round(ratioDeductible).toLocaleString()}원) 적용.`);
-        } else {
-          coveredDeductible = Math.round(minHospitalDeductible * (coveredSelfPaid / Math.max(1, outpatientTotal)));
-          uncoveredDeductible = Math.min(outpatientTotal, minHospitalDeductible) - coveredDeductible;
-          notes.push(`2세대 외래: 병원급 최소 공제액(${minHospitalDeductible.toLocaleString()}원) 적용.`);
-        }
+      const total = coveredSelfPaid + uncoveredExpense + specialInBasic;
+      if (total > 0) {
+        let ded = minHospitalDeductible;
+        if (useRatioOutpatient) ded = Math.max(minHospitalDeductible, Math.round(total * 0.2));
+        ded = Math.min(total, ded);
+        coveredDeductible = Math.round(ded * (coveredSelfPaid / Math.max(1, total)));
+        uncoveredDeductible = ded - coveredDeductible;
+        notes.push(useRatioOutpatient
+          ? `통원 공제: ${minHospitalDeductible.toLocaleString()}원과 진료비의 20% 중 큰 금액(${ded.toLocaleString()}원).`
+          : `통원 공제: ${hospitalInfo.name} 정액 ${minHospitalDeductible.toLocaleString()}원.`);
       }
     } else {
-      // 약제비: 1회당 8,000원 정액 공제 (비율 비교 없음)
       if (pharmacyTotal > 0) {
-        pharmacyDeductible = Math.min(pharmacyTotal, 8000);
-        notes.push('2세대 약제비: 1회당 8,000원 정액 공제.');
+        pharmacyDeductible = useRatioOutpatient ? Math.max(8000, Math.round(pharmacyTotal * 0.2)) : 8000;
+        pharmacyDeductible = Math.min(pharmacyTotal, pharmacyDeductible);
+        notes.push(useRatioOutpatient ? '약국(처방조제비) 공제: 8천원과 약제비의 20% 중 큰 금액.' : '약국(처방조제비) 공제: 처방전 1건당 정액 8천원.');
       }
     }
-  } else if (generation === '3gen') {
-    // 3세대 (착한실손): 3대 특약 30% vs 2만원 별도 공제
-    if (medicalType === 'inpatient') {
-      coveredDeductible = Math.round(coveredSelfPaid * 0.1);
-      uncoveredDeductible = Math.round(uncoveredExpense * 0.2);
-      if (totalSpecialExpense > 0) {
-        specialDeductible = Math.max(20000, Math.round(totalSpecialExpense * 0.3));
-        specialDeductible = Math.min(totalSpecialExpense, specialDeductible);
+    if (generation === '3gen' && medicalType !== 'pharmacy' && totalSpecialExpense > 0) {
+      for (const amt of [specialManual, specialInjection, specialMri]) {
+        if (amt > 0) specialDeductible += Math.min(amt, Math.max(20000, Math.round(amt * 0.3)));
       }
-      notes.push('3세대 입원: 급여 10%, 일반비급여 20%, 3대특약 30%(최소 2만원) 차감.');
-    } else if (medicalType === 'outpatient') {
-      const baseTotal = coveredSelfPaid + uncoveredExpense;
-      if (baseTotal > 0) {
-        const ratioDeductible = (coveredSelfPaid * 0.1) + (uncoveredExpense * 0.2);
-        if (ratioDeductible >= minHospitalDeductible) {
-          coveredDeductible = Math.round(coveredSelfPaid * 0.1);
-          uncoveredDeductible = Math.round(uncoveredExpense * 0.2);
-        } else {
-          const actualMin = Math.min(baseTotal, minHospitalDeductible);
-          coveredDeductible = Math.round(actualMin * (coveredSelfPaid / Math.max(1, baseTotal)));
-          uncoveredDeductible = actualMin - coveredDeductible;
-        }
-      }
-      // 3대 특약 항목별 공제 (회당 30% vs 2만원)
-      if (specialManual > 0) {
-        specialDeductible += Math.min(specialManual, Math.max(20000, Math.round(specialManual * 0.3)));
-      }
-      if (specialInjection > 0) {
-        specialDeductible += Math.min(specialInjection, Math.max(20000, Math.round(specialInjection * 0.3)));
-      }
-      if (specialMri > 0) {
-        specialDeductible += Math.min(specialMri, Math.max(20000, Math.round(specialMri * 0.3)));
-      }
-      notes.push(`3세대 외래: 기본 진료비(최소 ${minHospitalDeductible.toLocaleString()}원 vs 10~20%) + 3대특약(30% vs 2만원) 별도 공제.`);
-    } else {
-      // 약제비: MAX[8,000원, (급여분 10% + 비급여분 20%)]
-      if (pharmacyTotal > 0) {
-        const ratioDed = Math.round(coveredSelfPaid * 0.1 + uncoveredExpense * 0.2);
-        pharmacyDeductible = Math.max(8000, ratioDed);
-        pharmacyDeductible = Math.min(pharmacyTotal, pharmacyDeductible);
-        notes.push('3세대 약제비: 급여분 10%+비급여분 20% 합산액과 8,000원 중 큰 금액 차감.');
-      }
+      notes.push('3세대 3대 비급여 특약: 항목마다 1회당 2만원과 30% 중 큰 금액 공제. 연간 한도는 도수치료 등 350만원·50회, 비급여 주사 250만원·50회, MRI 300만원이에요.');
+    }
+    if (generation === '2gen' && totalSpecialExpense > 0) {
+      notes.push('2세대는 도수치료·비급여 주사·MRI도 일반 비급여와 같은 방식으로 보상돼요.');
     }
   } else if (generation === '4gen') {
-    // 4세대 (개편실손): 급여 20%, 비급여 합산 30% (최소 3만원)
-    const combinedUncovered = uncoveredExpense + totalSpecialExpense;
-    
+    // 4세대(2021.7~2026.5): 표준약관 원문 기준
+    //  - 급여(기본형): 입원 80%. 통원(외래+처방 합산 1회) 공제 = 의료기관(종합병원 제외)·약국 1만원 / 종합·상급종합 2만원 과 20% 중 큰 금액
+    //  - 비급여(특약): 입원 70%, 통원 공제 = 3만원과 30% 중 큰 금액(연 100회)
+    //  - 3대 비급여: 항목마다 1회당 3만원과 30% 중 큰 금액 (도수 등 350만원·50회 / 주사 250만원·50회 / MRI 300만원)
+    const upper = hospitalLevel === 'tertiary' || (hospitalLevel === 'hospital' && !!customOptions?.isGeneralHospitalOrAbove);
+    const tierMin = medicalType === 'pharmacy' ? 10000 : (upper ? 20000 : 10000);
     if (medicalType === 'inpatient') {
       coveredDeductible = Math.round(coveredSelfPaid * 0.2);
-      uncoveredDeductible = Math.round(combinedUncovered * 0.3);
-      notes.push('4세대 입원: 급여 20% 공제, 비급여(3대특약 포함) 30% 공제.');
-    } else if (medicalType === 'outpatient') {
-      // 급여 공제 (최소 1만~2만 원 vs 20%)
-      if (coveredSelfPaid > 0) {
-        const minCoveredDeductible = hospitalLevel === 'clinic' ? 10000 : 20000;
-        coveredDeductible = Math.max(minCoveredDeductible, Math.round(coveredSelfPaid * 0.2));
-        coveredDeductible = Math.min(coveredSelfPaid, coveredDeductible);
-      }
-      // 비급여 전체 합산 공제 (최소 3만 원 vs 30%)
-      if (combinedUncovered > 0) {
-        const totalUncoveredDed = Math.max(30000, Math.round(combinedUncovered * 0.3));
-        const finalUncoveredDed = Math.min(combinedUncovered, totalUncoveredDed);
-        
-        // 표 구분을 위해 비율대로 나눠 배분
-        if (totalSpecialExpense > 0 && uncoveredExpense > 0) {
-          uncoveredDeductible = Math.round(finalUncoveredDed * (uncoveredExpense / combinedUncovered));
-          specialDeductible = finalUncoveredDed - uncoveredDeductible;
-        } else if (totalSpecialExpense > 0) {
-          specialDeductible = finalUncoveredDed;
-        } else {
-          uncoveredDeductible = finalUncoveredDed;
-        }
-      }
-      notes.push('4세대 외래: 급여(20% vs 최소 1만~2만원), 비급여 전체(30% vs 최소 3만원) 통합 공제.');
+      uncoveredDeductible = Math.round(uncoveredExpense * 0.3);
+      notes.push('4세대 입원: 급여 20%, 비급여 30% 자기부담. 급여 자기부담이 1년에 200만원을 넘으면 넘는 부분은 보상돼요.');
     } else {
-      // 4세대 처방조제비 (개편): 급여분/비급여분을 각각 일반 진료비와 동일한 방식으로 별도 공제
-      // 급여: MAX[병원급 최소(1만~2만원), 급여 20%] / 비급여: MAX[3만원, 비급여 30%]
       if (coveredSelfPaid > 0) {
-        const minCoveredPharmacy = hospitalLevel === 'clinic' ? 10000 : 20000;
-        let coveredPharmacyDed = Math.max(minCoveredPharmacy, Math.round(coveredSelfPaid * 0.2));
-        coveredPharmacyDed = Math.min(coveredSelfPaid, coveredPharmacyDed);
-        pharmacyDeductible += coveredPharmacyDed;
+        const d = Math.min(coveredSelfPaid, Math.max(tierMin, Math.round(coveredSelfPaid * 0.2)));
+        if (medicalType === 'pharmacy') pharmacyDeductible += d; else coveredDeductible = d;
       }
       if (uncoveredExpense > 0) {
-        let uncoveredPharmacyDed = Math.max(30000, Math.round(uncoveredExpense * 0.3));
-        uncoveredPharmacyDed = Math.min(uncoveredExpense, uncoveredPharmacyDed);
-        pharmacyDeductible += uncoveredPharmacyDed;
+        const d = Math.min(uncoveredExpense, Math.max(30000, Math.round(uncoveredExpense * 0.3)));
+        if (medicalType === 'pharmacy') pharmacyDeductible += d; else uncoveredDeductible = d;
       }
-      if (pharmacyTotal > 0) {
-        notes.push('4세대 약제비(개편): 급여분(20% vs 병원급 최소 1만~2만원)과 비급여분(30% vs 최소 3만원)을 각각 별도 공제.');
+      notes.push(`4세대 통원: 급여는 ${tierMin.toLocaleString()}원과 20% 중 큰 금액, 비급여는 3만원과 30% 중 큰 금액을 공제해요. 같은 날 병원과 약국은 1회 통원으로 합쳐 계산해요.`);
+    }
+    if (medicalType !== 'pharmacy' && totalSpecialExpense > 0) {
+      for (const amt of [specialManual, specialInjection, specialMri]) {
+        if (amt > 0) specialDeductible += Math.min(amt, Math.max(30000, Math.round(amt * 0.3)));
       }
+      notes.push('4세대 3대 비급여: 항목마다 1회당 3만원과 30% 중 큰 금액 공제. 연간 한도는 도수치료 등 350만원·50회, 비급여 주사 250만원·50회, MRI 300만원이에요.');
     }
   } else {
     // 5세대 (2025년 개정 실손) - 급여 / 중증 비급여(산정특례, 특약1) / 비중증 비급여(특약2) 3단계 체계

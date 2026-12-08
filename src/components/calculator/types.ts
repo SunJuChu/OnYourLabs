@@ -33,7 +33,10 @@ export interface CalculationInput {
     isSanjeongTeukrye?: boolean; // 5세대: 본인부담 산정특례 대상 질환 여부 (true=중증비급여 특약1 30%, false=비중증비급여 특약2 50%)
     isHealthInsuranceExempt?: boolean; // 5세대: 건강보험/의료급여 미적용자 예외 산식 적용 여부
     admissionDays?: number; // 5세대: 입원일수 (상급병실료 차액 계산용)
-    isGeneralHospitalOrAbove?: boolean; // 5세대 전용: hospitalLevel === 'hospital' 선택 시, 실제로는 "종합병원 이상"인지 구분 (기존 3단계 병원 유형 체계는 유지하되 5세대 계산에서만 참조)
+    isGeneralHospitalOrAbove?: boolean;
+    // --- 2·3세대 표준약관(보험업감독업무시행세칙 별표15) 구분 ---
+    gen2Period?: 'early' | 'late'; // 2세대: early=2009.10~2012.12 가입(자기부담 10% 단일), late=2013.1~2017.3 가입(표준형/선택형)
+    planType?: 'standard' | 'choice'; // 2세대 후기·3세대: 표준형(20%) / 선택형(10%) // 5세대 전용: hospitalLevel === 'hospital' 선택 시, 실제로는 "종합병원 이상"인지 구분 (기존 3단계 병원 유형 체계는 유지하되 5세대 계산에서만 참조)
   };
 }
 

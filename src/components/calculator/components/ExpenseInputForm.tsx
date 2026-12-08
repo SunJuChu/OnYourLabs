@@ -56,6 +56,29 @@ export const ExpenseInputForm: React.FC<ExpenseInputFormProps> = ({
       </div>
 
       <div className="space-y-4">
+        {(generation === '2gen' || generation === '3gen') && (
+          <div className="border border-[#DFE6EF] bg-[#E6F7FB]/40 rounded-xl p-3.5 space-y-3">
+            <span className="text-sm font-bold text-[#0F2A6E]">가입 시기·형태 (증권에서 확인)</span>
+            {generation === '2gen' && (
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => onChangeCustomOption?.('gen2Period', 'early')}
+                  className={`min-h-[44px] p-2 rounded-lg border text-sm font-semibold transition ${customOptions?.gen2Period === 'early' ? 'border-[#006FB8] bg-[#E6F7FB] text-[#0F2A6E]' : 'border-[#DFE6EF] bg-white text-[#46526C]'}`}>2009.10~2012.12 가입</button>
+                <button type="button" onClick={() => onChangeCustomOption?.('gen2Period', 'late')}
+                  className={`min-h-[44px] p-2 rounded-lg border text-sm font-semibold transition ${customOptions?.gen2Period !== 'early' ? 'border-[#006FB8] bg-[#E6F7FB] text-[#0F2A6E]' : 'border-[#DFE6EF] bg-white text-[#46526C]'}`}>2013.1~2017.3 가입</button>
+              </div>
+            )}
+            {!(generation === '2gen' && customOptions?.gen2Period === 'early') && (
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => onChangeCustomOption?.('planType', 'standard')}
+                  className={`min-h-[44px] p-2 rounded-lg border text-sm font-semibold transition ${customOptions?.planType !== 'choice' ? 'border-[#006FB8] bg-[#E6F7FB] text-[#0F2A6E]' : 'border-[#DFE6EF] bg-white text-[#46526C]'}`}>표준형 (자기부담 20%)</button>
+                <button type="button" onClick={() => onChangeCustomOption?.('planType', 'choice')}
+                  className={`min-h-[44px] p-2 rounded-lg border text-sm font-semibold transition ${customOptions?.planType === 'choice' ? 'border-[#006FB8] bg-[#E6F7FB] text-[#0F2A6E]' : 'border-[#DFE6EF] bg-white text-[#46526C]'}`}>선택형 (자기부담 10%)</button>
+              </div>
+            )}
+            <p className="text-sm text-[#46526C]">근거: 보험업감독업무시행세칙 [별표15] 실손의료보험 표준약관(개정 시기별 원문).</p>
+          </div>
+        )}
+
         {/* 5세대 전용: 산정특례(중증/비중증) 및 건강보험 미적용 여부 */}
         {generation === '5gen' && (
           <div className="border border-purple-100 dark:border-purple-950/60 bg-purple-50/30 dark:bg-purple-950/20 rounded-xl p-3.5 space-y-3">
