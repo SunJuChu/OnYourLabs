@@ -251,7 +251,7 @@ export const ExpenseInputForm: React.FC<ExpenseInputFormProps> = ({
               {/* 비급여 주사료 */}
               <div>
                 <label className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                  비급여 주사료 (마늘주사, 영양주사 등)
+                  비급여 주사료 (보험사 인정 시 기준)
                 </label>
                 <div className="relative">
                   <input

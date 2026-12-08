@@ -20,14 +20,15 @@ import {
   Calculator,
   MessageCircleQuestion,
   BookOpenCheck,
-  ClipboardList
+  ClipboardList,
+  Car,
 } from 'lucide-react';
 
 interface SidebarProps {
   mode: 'demo' | 'drive';
   setMode: (mode: 'demo' | 'drive') => void;
-  activeView: 'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy' | 'notice-questions';
-  setActiveView: (view: 'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy' | 'notice-questions') => void;
+  activeView: 'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy' | 'notice-questions' | 'auto-calc';
+  setActiveView: (view: 'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy' | 'notice-questions' | 'auto-calc') => void;
   googleUser: GoogleUser | null;
   onGoogleSignIn: () => void;
   onGoogleSignOut: () => void;
@@ -206,6 +207,17 @@ export default function Sidebar({
             >
               <ClipboardList className="w-3.5 h-3.5" />
               고지질문 비교
+            </button>
+            <button
+              onClick={() => setActiveView('auto-calc')}
+              className={`col-span-2 py-1.5 text-[11px] font-bold rounded-lg transition px-1.5 text-center cursor-pointer flex items-center justify-center gap-1 ${
+                activeView === 'auto-calc'
+                  ? 'bg-white text-[#0891b2] shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <Car className="w-3.5 h-3.5" />
+              자동차사고 자손·자상 계산
             </button>
           </div>
         </div>
