@@ -21,17 +21,26 @@ interface Bundle { meta: { title?: string; asof?: string; made?: string }; produ
 // 고지 유형 이름 다듬기: '간편고지 3.10.5' / '3-10-5' → '간편 3.10.5'
 export function normNotice(s: string): string {
   const t = s.replace(/\s+/g, ' ').trim();
-  const m = t.match(/(\d)\s*[.\-·,]\s*(\d{1,2})\s*[.\-·,]\s*(\d)/);
-  if (m) return `간편 ${m[1]}.${m[2]}.${m[3]}`;
-  if (/일반|표준체|건강체|정상/.test(t) && !/간편/.test(t)) return '일반심사';
+  // 3.10.5 / 3-10-5 / 3.N.5 / 3N5 / 355 / 385 / 5.10.10 같은 표기를 하나로
+  let m = t.match(/(\d)\s*[.\-·,]\s*(N|\d{1,2})\s*[.\-·,]\s*(\d{1,2})/i) || t.match(/(?<![\d.])(\d)(N|\d)(\d)(?![\d.])/i);
+  if (m) {
+    const code = `${m[1]}.${m[2].toUpperCase()}.${m[3]}`;
+    return m[1] === '3' ? `간편 ${code}` : `일반심사 ${code}`;
+  }
+  if (/일반|표준체|정상/.test(t) && !/간편/.test(t)) return '일반심사';
+  if (/건강체/.test(t)) return '건강체';
   if (/무심사|무고지/.test(t)) return '무심사';
   if (/초경증/.test(t)) return '초경증 간편';
+  if (/간편|유병/.test(t)) return '간편 (유형 표기 없음)';
   return t;
 }
 const noticeOrder = (n: string) => {
   if (n === '일반심사') return [0, 0];
-  const m = n.match(/간편 (\d)\.(\d{1,2})\.(\d)/);
-  if (m) return [1, -Number(m[2])]; // 3.10.5 → 3.5.5 → 3.2.5 → 3.0.5 순
+  if (n === '건강체') return [0, 1];
+  if (n.startsWith('일반심사 ')) return [0, 2];
+  if (n === '간편 3.N.5') return [1, 1];
+  const m = n.match(/간편 3\.(\d{1,2})\.(\d{1,2})/);
+  if (m) return [1, -Number(m[1]) * 100 - Number(m[2])]; // 3.10.5 → 3.5.5 → 3.2.5 → 3.0.5 순
   if (/초경증/.test(n)) return [2, 0];
   if (n === '무심사') return [4, 0];
   return [3, 0];
