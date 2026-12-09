@@ -9,16 +9,18 @@ import { gunzipSync } from 'zlib';
 //   로그인할 수 있으므로 그 계정 전체 허용.
 // - 다른 api 파일처럼 이 파일 하나로 완결되게 유지한다(lib import 금지).
 
-let cache: { at: number; body: Buffer } | null = null;
+const cache = new Map<string, { at: number; body: Buffer }>();
 const CACHE_MS = 10 * 60 * 1000;
 
-async function loadBundle(): Promise<Buffer> {
-  if (cache && Date.now() - cache.at < CACHE_MS) return cache.body;
+async function loadBundle(part = ''): Promise<Buffer> {
+  const hit = cache.get(part);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.body;
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) throw new Error('SUPABASE_URL / SUPABASE_SECRET_KEY 환경변수가 없습니다.');
   const bucket = process.env.GA_BUCKET || 'ga-private';
-  const object = process.env.GA_OBJECT || 'ga-2612.json.gz';
+  // part=products 이면 상품 카드 파일(우분투 서버의 ga_products.py 가 만든 것)
+  const object = part === 'products' ? process.env.GA_PRODUCTS || 'ga-products.json' : process.env.GA_OBJECT || 'ga-2612.json.gz';
   const r = await fetch(`${url}/storage/v1/object/${encodeURIComponent(bucket)}/${encodeURIComponent(object)}`, {
     headers: { Authorization: `Bearer ${key}`, apikey: key },
   });
@@ -26,7 +28,7 @@ async function loadBundle(): Promise<Buffer> {
   const buf = Buffer.from(await r.arrayBuffer());
   // gzip이면 풀고, 이미 풀린 JSON이면 그대로 쓴다.
   const body = buf[0] === 0x1f && buf[1] === 0x8b ? gunzipSync(buf) : buf;
-  cache = { at: Date.now(), body };
+  cache.set(part, { at: Date.now(), body });
   return body;
 }
 
@@ -69,7 +71,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const v = await verifyGoogleToken(token);
     if (!v.ok) return res.status(v.status || 403).json({ error: v.message });
-    const body = await loadBundle();
+    const part = String(req.query.part || '') === 'products' ? 'products' : '';
+    const body = await loadBundle(part);
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     return res.status(200).send(body);
   } catch (err: any) {

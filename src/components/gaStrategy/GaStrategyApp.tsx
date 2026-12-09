@@ -12,7 +12,9 @@ import {
   LogIn,
   Loader2,
   Rows3,
+  Package,
 } from 'lucide-react';
+import GaProductsView from './GaProductsView';
 
 // GA 영업전략 자료 검색·비교 화면
 // 디자인 기준: 마이슈어 화면 프로토타입의 색과 장치(근거 쪽 번호 칩, 검수 표시, 유의사항 상자)를 참고.
@@ -126,7 +128,7 @@ export default function GaStrategyApp({ googleAccessToken, onGoogleSignIn }: Pro
   const [data, setData] = useState<GaBundle | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<'search' | 'page'>('search');
+  const [tab, setTab] = useState<'products' | 'search' | 'page'>('products');
   const [query, setQuery] = useState('');
   const [company, setCompany] = useState('');
   const [section, setSection] = useState('');
@@ -301,6 +303,7 @@ export default function GaStrategyApp({ googleAccessToken, onGoogleSignIn }: Pro
       {/* 탭 */}
       <div className="inline-flex rounded-xl p-1 gap-1" style={{ background: '#ebf0f5' }}>
         {[
+          { k: 'products', label: '보험사·고지별 상품', icon: <Package className="w-4 h-4" /> },
           { k: 'search', label: '검색·비교', icon: <Search className="w-4 h-4" /> },
           { k: 'page', label: '쪽별 원문 보기', icon: <FileText className="w-4 h-4" /> },
         ].map((t) => (
@@ -308,7 +311,7 @@ export default function GaStrategyApp({ googleAccessToken, onGoogleSignIn }: Pro
             key={t.k}
             type="button"
             onClick={() => setTab(t.k as any)}
-            className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold cursor-pointer transition"
+            className="inline-flex items-center gap-1.5 rounded-lg px-4 min-h-[44px] text-sm font-bold cursor-pointer transition"
             style={tab === t.k ? { background: '#fff', color: C.primary, boxShadow: '0 1px 2px rgba(0,0,0,.06)' } : { color: C.muted }}
           >
             {t.icon}
@@ -317,7 +320,9 @@ export default function GaStrategyApp({ googleAccessToken, onGoogleSignIn }: Pro
         ))}
       </div>
 
-      {tab === 'search' ? (
+      {tab === 'products' && googleAccessToken ? (
+        <GaProductsView token={googleAccessToken} onOpenPage={openPage} />
+      ) : tab === 'search' ? (
         <div className="space-y-4">
           {/* 검색 조건 */}
           <div className="rounded-2xl border bg-white p-4 grid gap-3 md:grid-cols-[1fr_200px_220px_auto] items-end" style={{ borderColor: C.border }}>
