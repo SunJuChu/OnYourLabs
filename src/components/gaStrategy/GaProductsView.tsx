@@ -158,8 +158,37 @@ export default function GaProductsView({ token, onOpenPage }: { token: string; o
         </label>
       </div>
 
-      {/* 보험사 × 고지 유형 */}
-      <div className="rounded-2xl border bg-white overflow-x-auto" style={{ borderColor: C.border }}>
+      {/* 휴대폰: 고지 유형별 카드를 세로로 (옆으로 넓은 표 대신) */}
+      <div className="md:hidden space-y-3">
+        {matrix.notices.map((n) => (
+          <details key={n} open={matrix.notices.length <= 4} className="rounded-2xl border bg-white" style={{ borderColor: C.border }}>
+            <summary className="min-h-[48px] px-4 flex items-center justify-between cursor-pointer text-base font-black" style={{ color: C.ink }}>
+              {n}
+              <span className="text-sm font-bold" style={{ color: C.muted }}>
+                {matrix.cos.reduce((t, co) => t + (matrix.cell.get(`${n}|${co}`)?.length || 0), 0)}개
+              </span>
+            </summary>
+            <div className="px-3 pb-3 space-y-3">
+              {matrix.cos.filter((co) => matrix.cell.get(`${n}|${co}`)?.length).map((co) => (
+                <div key={co}>
+                  <div className="text-sm font-black mb-1" style={{ color: C.primary }}>{co}</div>
+                  {(matrix.cell.get(`${n}|${co}`) || []).map((p, i) => (
+                    <button key={i} type="button" onClick={() => setSel(p)}
+                      className="block w-full text-left min-h-[44px] px-3 py-2 mb-1 rounded-lg border text-[15px] leading-snug cursor-pointer"
+                      style={{ borderColor: C.border, color: C.ink }}>
+                      <span className="font-bold">{p.product}</span>
+                      <span className="block text-sm" style={{ color: C.muted }}>{p.category}</span>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
+
+      {/* PC: 보험사 × 고지 유형 표 */}
+      <div className="hidden md:block rounded-2xl border bg-white overflow-x-auto" style={{ borderColor: C.border }}>
         <table className="min-w-full text-sm border-collapse">
           <thead>
             <tr style={{ background: C.bg }}>
@@ -198,7 +227,7 @@ export default function GaProductsView({ token, onOpenPage }: { token: string; o
 
       {sel && (
         <div className="fixed inset-0 z-50 bg-black/40 flex justify-end" onClick={() => setSel(null)}>
-          <div className="w-full max-w-xl h-full overflow-y-auto bg-white p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full md:max-w-xl h-full overflow-y-auto bg-white p-4 md:p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="text-sm font-bold" style={{ color: C.primary }}>{sel.company} · {sel.category}</div>
