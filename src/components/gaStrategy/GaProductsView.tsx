@@ -97,11 +97,11 @@ export default function GaProductsView({ token, onOpenPage }: { token: string; o
   }, [products, cat, q]);
 
   const matrix = useMemo(() => {
-    const cos = [...new Set(filtered.map((p) => p.company || '(보험사 미상)'))].sort();
+    const cos: string[] = Array.from(new Set<string>(filtered.map((p) => p.company || '(보험사 미상)'))).sort();
     const nset = new Set<string>();
     const cell = new Map<string, GaProduct[]>();
     filtered.forEach((p) => {
-      const ns = p.notices.length ? [...new Set(p.notices.map(normNotice))] : ['고지 유형 원문에 없음'];
+      const ns: string[] = p.notices.length ? Array.from(new Set<string>(p.notices.map(normNotice))) : ['고지 유형 원문에 없음'];
       ns.forEach((n) => {
         nset.add(n);
         const k = `${n}|${p.company || '(보험사 미상)'}`;
@@ -109,7 +109,7 @@ export default function GaProductsView({ token, onOpenPage }: { token: string; o
         cell.get(k)!.push(p);
       });
     });
-    const notices = [...nset].sort((a, b) => {
+    const notices: string[] = Array.from(nset).sort((a, b) => {
       const x = noticeOrder(a), y = noticeOrder(b);
       return x[0] - y[0] || x[1] - y[1] || a.localeCompare(b);
     });
@@ -201,7 +201,7 @@ export default function GaProductsView({ token, onOpenPage }: { token: string; o
             </div>
             {sel.notices.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
-                {[...new Set(sel.notices.map(normNotice))].map((n) => <span key={n} className="rounded-full px-3 py-1 text-sm font-bold" style={{ background: C.soft, color: C.ink }}>{n}</span>)}
+                {Array.from(new Set<string>(sel.notices.map(normNotice))).map((n) => <span key={n} className="rounded-full px-3 py-1 text-sm font-bold" style={{ background: C.soft, color: C.ink }}>{n}</span>)}
               </div>
             )}
             {sel.summary && <p className="text-[15px] leading-relaxed" style={{ color: C.ink }}>{sel.summary}</p>}
