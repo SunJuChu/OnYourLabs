@@ -159,7 +159,7 @@ export default function ClaimFormsApp() {
                 홈페이지 <ExternalLink className="w-4 h-4" />
               </a>
             </header>
-            <ul className="divide-y" style={{ borderColor: C.border }}>
+            <ul className="divide-y divide-[#DFE6EF]">
               {g.items.map((f) => {
                 const t = TYPE_STYLE[f.type] || TYPE_STYLE['부속서류'];
                 return (
