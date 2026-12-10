@@ -65,7 +65,7 @@
       padding: 110px 0 100px;
       border-bottom: 1px solid var(--border);
     }
-    .hero .wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: 3rem; align-items: center; }
+    .hero .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 3rem; align-items: center; }
     .eyebrow {
       display: inline-block;
       font-size: 0.75rem; font-weight: 800; letter-spacing: 2px;
@@ -92,6 +92,21 @@
     .btn-line:hover { border-color: var(--teal); }
     .hero-mark { display: flex; justify-content: center; }
     .hero-mark img { width: min(320px, 80%); mix-blend-mode: multiply; }
+
+    .hero-video { margin: 0; position: relative; }
+    .hero-video video {
+      display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+      border-radius: 22px; background: #E8F1FB;
+      box-shadow: 0 18px 50px rgba(15,42,110,0.18);
+    }
+    .hero-video figcaption {
+      position: absolute; left: 18px; bottom: -22px;
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 0.6rem 1rem; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; line-height: 1.35;
+    }
+    .hero-video figcaption b { font-size: 0.92rem; font-weight: 800; }
+    .hero-video figcaption span { font-size: 0.76rem; color: var(--muted); }
 
     /* SECTION */
     section { padding: 100px 0; }
@@ -204,8 +219,7 @@
     @media (max-width: 860px) {
       .hero { padding: 70px 0 70px; }
       .hero .wrap { grid-template-columns: 1fr; }
-      .hero-mark { order: -1; }
-      .hero-mark img { width: 150px; }
+      .hero-video { margin-bottom: 1.2rem; }
       .principles, .svc-next, .svc-main { grid-template-columns: 1fr; }
       .svc-main { padding: 1.8rem; }
       .quote { padding: 2.2rem 1.8rem; }
@@ -242,9 +256,10 @@
         <a href="#contact" class="btn btn-line">문의하기</a>
       </div>
     </div>
-    <div class="hero-mark">
-      <img src="/logo-mark.png" alt="OnYourLabs 심볼" />
-    </div>
+    <figure class="hero-video">
+      <video src="/ondi-hero.mp4" poster="/ondi-hero.jpg" autoplay muted loop playsinline preload="metadata" aria-label="OnYourLabs 상담 도우미 온디 소개 영상"></video>
+      <figcaption><b>안녕하세요, 저는 온디예요</b><span>OnYourLabs 카카오톡 상담 도우미</span></figcaption>
+    </figure>
   </div>
 </header>
 
@@ -365,5 +380,13 @@
   </div>
 </footer>
 
+<script>
+  try {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var v = document.querySelector('.hero-video video');
+      if (v) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; }
+    }
+  } catch (e) {}
+</script>
 </body>
 </html>
