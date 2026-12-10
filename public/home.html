@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OnYourLabs – 현장에서 일하는 사람의 손에 맞는 도구</title>
+  <meta name="description" content="OnYourLabs(온유어랩스)는 남의 민감한 정보를 매일 다루는 현장 전문가를 위한 업무 도구를 만듭니다. 첫 서비스는 보험설계사용 MySure입니다." />
+  <link rel="icon" type="image/png" href="/logo-mark.png" />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:      #0F2A6E;
+      --navy-deep: #091D52;
+      --teal:      #00BFC8;
+      --teal-ink:  #008C94;
+      --teal-bg:   rgba(0,191,200,0.08);
+      --orange:    #F97316;
+      --orange-bg: rgba(249,115,22,0.09);
+      --bg-soft:   #F4F8FF;
+      --text-mid:  #3D5490;
+      --muted:     #6B7FA8;
+      --border:    #E2EAF8;
+      --radius:    18px;
+      --shadow:    0 4px 24px rgba(15,42,110,0.07);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--navy);
+      background: #fff;
+      line-height: 1.65;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 6%; }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 66px; }
+    .brand { display: flex; align-items: center; gap: 0.55rem; text-decoration: none; }
+    .brand img { width: 34px; height: 34px; mix-blend-mode: multiply; }
+    .brand-name { font-size: 1.15rem; font-weight: 900; letter-spacing: -0.4px; }
+    .brand-name span { color: var(--teal); }
+    nav ul { display: flex; align-items: center; gap: 1.8rem; list-style: none; }
+    nav ul a { text-decoration: none; font-size: 0.92rem; font-weight: 600; color: var(--text-mid); }
+    nav ul a:hover { color: var(--navy); }
+    .nav-btn {
+      background: var(--navy); color: #fff !important;
+      padding: 0.45rem 1.1rem; border-radius: 9px;
+    }
+    .nav-btn:hover { background: var(--navy-deep); }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(165deg, #F4F8FF 0%, #FFFFFF 55%, #EFFAFB 100%);
+      padding: 110px 0 100px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero .wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: 3rem; align-items: center; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.75rem; font-weight: 800; letter-spacing: 2px;
+      color: var(--teal-ink); text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+      font-weight: 900; line-height: 1.25; letter-spacing: -1.6px;
+      margin-bottom: 1.4rem;
+    }
+    .hero h1 em { font-style: normal; color: var(--teal-ink); }
+    .hero p.lead { font-size: 1.08rem; color: var(--text-mid); max-width: 520px; margin-bottom: 2.2rem; }
+    .btns { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; text-decoration: none;
+      padding: 0.85rem 1.7rem; border-radius: 11px;
+      font-weight: 700; font-size: 0.98rem;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .btn-main { background: var(--teal-ink); color: #fff; box-shadow: 0 6px 20px rgba(0,140,148,0.25); }
+    .btn-main:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,140,148,0.32); }
+    .btn-line { border: 1.5px solid var(--border); background: #fff; color: var(--navy); }
+    .btn-line:hover { border-color: var(--teal); }
+    .hero-mark { display: flex; justify-content: center; }
+    .hero-mark img { width: min(320px, 80%); mix-blend-mode: multiply; }
+
+    /* SECTION */
+    section { padding: 100px 0; }
+    .sec-head { max-width: 640px; margin-bottom: 3rem; }
+    .sec-head h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 900; letter-spacing: -1px; line-height: 1.3; margin-bottom: 0.8rem; }
+    .sec-head p { color: var(--muted); font-size: 1rem; }
+
+    /* MISSION */
+    .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
+    .pr {
+      border: 1.5px solid var(--border); border-radius: var(--radius);
+      padding: 2rem 1.8rem; background: #fff; box-shadow: var(--shadow);
+    }
+    .pr .num { font-size: 0.8rem; font-weight: 800; color: var(--teal-ink); letter-spacing: 1px; margin-bottom: 0.9rem; }
+    .pr h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 0.6rem; letter-spacing: -0.3px; }
+    .pr p { font-size: 0.92rem; color: var(--muted); }
+
+    .quote {
+      margin-top: 3.5rem;
+      background: var(--navy); color: #fff;
+      border-radius: var(--radius);
+      padding: 3rem 3.2rem;
+      position: relative; overflow: hidden;
+    }
+    .quote::after {
+      content: ''; position: absolute; right: -60px; top: -60px;
+      width: 260px; height: 260px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,191,200,0.28), transparent 70%);
+    }
+    .quote p { font-size: clamp(1.15rem, 2.2vw, 1.5rem); font-weight: 700; line-height: 1.6; letter-spacing: -0.4px; position: relative; }
+    .quote p span { color: #7FE3E8; }
+
+    /* SERVICES */
+    .services-bg { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .svc-main {
+      display: grid; grid-template-columns: 1.1fr 1fr; gap: 2.5rem;
+      background: #fff; border: 1.5px solid var(--border); border-radius: 22px;
+      padding: 2.6rem; box-shadow: var(--shadow);
+      margin-bottom: 1.6rem;
+    }
+    .tag {
+      display: inline-block; font-size: 0.72rem; font-weight: 800;
+      padding: 0.22rem 0.7rem; border-radius: 100px; margin-bottom: 1rem;
+    }
+    .tag.live { background: var(--teal-bg); color: var(--teal-ink); }
+    .tag.soon { background: var(--orange-bg); color: #C2570C; }
+    .svc-main h3 { font-size: 1.9rem; font-weight: 900; letter-spacing: -0.8px; margin-bottom: 0.3rem; }
+    .svc-main h3 small { font-size: 1rem; font-weight: 700; color: var(--muted); margin-left: 0.4rem; letter-spacing: 0; }
+    .svc-main .for { font-size: 0.95rem; font-weight: 700; color: var(--text-mid); margin-bottom: 1rem; }
+    .svc-main .desc { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.8rem; }
+    .feat { list-style: none; display: grid; gap: 0.7rem; align-content: start; }
+    .feat li {
+      display: flex; gap: 0.8rem; align-items: flex-start;
+      padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: 12px;
+      font-size: 0.92rem;
+    }
+    .feat li b { display: block; font-weight: 800; margin-bottom: 0.1rem; }
+    .feat li span { color: var(--muted); font-size: 0.85rem; }
+    .feat .ic {
+      flex-shrink: 0; width: 30px; height: 30px; border-radius: 9px;
+      background: var(--teal-bg); color: var(--teal-ink);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.85rem;
+    }
+
+    .svc-next { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.6rem; }
+    .svc-card {
+      background: #fff; border: 1.5px dashed #CBD7EE; border-radius: 20px;
+      padding: 2rem;
+    }
+    .svc-card h4 { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.3px; }
+    .svc-card p { color: var(--muted); font-size: 0.92rem; }
+
+    /* CONTACT */
+    .contact { text-align: center; }
+    .contact h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 900; letter-spacing: -1px; margin-bottom: 0.7rem; }
+    .contact p { color: var(--muted); margin-bottom: 2rem; }
+    .contact .btns { justify-content: center; }
+
+    footer { border-top: 1px solid var(--border); padding: 2.2rem 0; }
+    footer .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    footer .f-brand { font-weight: 900; }
+    footer .f-brand span { color: var(--teal); }
+    footer .f-sub { font-size: 0.72rem; letter-spacing: 1.2px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    footer .f-links { display: flex; gap: 1.4rem; font-size: 0.85rem; }
+    footer .f-links a { text-decoration: none; color: var(--text-mid); }
+    footer small { display: block; color: var(--muted); font-size: 0.8rem; }
+
+    @media (max-width: 860px) {
+      .hero { padding: 70px 0 70px; }
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero-mark { order: -1; }
+      .hero-mark img { width: 150px; }
+      .principles, .svc-next, .svc-main { grid-template-columns: 1fr; }
+      .svc-main { padding: 1.8rem; }
+      .quote { padding: 2.2rem 1.8rem; }
+      nav ul li.hide-m { display: none; }
+      section { padding: 72px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="/" class="brand" aria-label="OnYourLabs 홈">
+      <img src="/logo-mark.png" alt="" />
+      <div class="brand-name">OnYour<span>Labs</span></div>
+    </a>
+    <ul>
+      <li class="hide-m"><a href="#about">소개</a></li>
+      <li class="hide-m"><a href="#services">서비스</a></li>
+      <li class="hide-m"><a href="#contact">문의</a></li>
+      <li><a href="/mysure" class="nav-btn">MySure</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">OnYourLabs · 온유어랩스</div>
+      <h1>남의 소중한 정보를<br/>매일 다루는 사람에게,<br/><em>확인할 수 있는 도구</em>를.</h1>
+      <p class="lead">보험설계사처럼 고객의 서류와 사정을 대신 다루는 현장 전문가가 있습니다. OnYourLabs는 그 사람들이 매일 여는 업무 도구를 만듭니다. 첫 서비스는 보험설계사를 위한 MySure입니다.</p>
+      <div class="btns">
+        <a href="/mysure" class="btn btn-main">MySure 둘러보기</a>
+        <a href="#about" class="btn btn-line">우리가 일하는 방식</a>
+      </div>
+    </div>
+    <div class="hero-mark">
+      <img src="/logo-mark.png" alt="OnYourLabs 심볼" />
+    </div>
+  </div>
+</header>
+
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Mission</div>
+      <h2>믿어달라고 하지 않고,<br/>확인할 수 있게 만듭니다</h2>
+      <p>현장에서 일해 온 사람이 직접 겪은 불편에서 출발합니다. 기능을 늘리기 전에 세 가지를 먼저 지킵니다.</p>
+    </div>
+
+    <div class="principles">
+      <div class="pr">
+        <div class="num">01</div>
+        <h3>근거를 함께 보여줍니다</h3>
+        <p>답만 내놓지 않고 어느 약관, 어느 조항에서 나왔는지 함께 표시합니다. 확인되지 않은 내용은 미확인이라고 적습니다.</p>
+      </div>
+      <div class="pr">
+        <div class="num">02</div>
+        <h3>정보는 필요한 만큼만</h3>
+        <p>고객 정보는 업무에 필요한 범위에서만 다룹니다. 무엇이 어디에 얼마나 남는지 사용자가 볼 수 있게 설계합니다.</p>
+      </div>
+      <div class="pr">
+        <div class="num">03</div>
+        <h3>현장의 손에 맞게</h3>
+        <p>고객 앞에서 바로 꺼내 쓸 수 있어야 쓰이는 도구입니다. 매일 쓰는 사람이 기준이 되도록 현장에서 먼저 써 보고 고칩니다.</p>
+      </div>
+    </div>
+
+    <div class="quote">
+      <p>데이터 주권은 법으로만 지켜지지 않습니다.<br/><span>매일 그 데이터를 만지는 사람의 손에서 지켜집니다.</span></p>
+    </div>
+  </div>
+</section>
+
+<div class="services-bg" id="services">
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Services</div>
+        <h2>OnYourLabs의 서비스</h2>
+        <p>지금은 보험설계사 업무 도구 MySure를 운영하고 있습니다. 같은 원칙으로 다음 서비스를 준비합니다.</p>
+      </div>
+
+      <div class="svc-main">
+        <div>
+          <span class="tag live">운영 중 · 베타</span>
+          <h3>MySure <small>마이슈어</small></h3>
+          <div class="for">보험설계사를 위한 AI 업무 도구</div>
+          <p class="desc">약관을 찾고, 보험금을 가늠하고, 청구 서류를 챙기는 일. 설계사가 하루에도 몇 번씩 하는 일을 한 화면에 모았습니다.</p>
+          <div class="btns">
+            <a href="/mysure" class="btn btn-main">MySure 소개 보기</a>
+            <a href="/dashboard" class="btn btn-line">바로 써 보기</a>
+          </div>
+        </div>
+        <ul class="feat">
+          <li><div class="ic">약</div><div><b>약관 조회</b><span>보험사 공시 약관을 근거 조항과 함께 찾아봅니다</span></div></li>
+          <li><div class="ic">₩</div><div><b>실손 계산</b><span>세대별 기준으로 예상 보험금을 계산합니다</span></div></li>
+          <li><div class="ic">고</div><div><b>고지질문 비교</b><span>보험사별 고지 항목을 나란히 봅니다</span></div></li>
+          <li><div class="ic">청</div><div><b>청구서 모음</b><span>보험사별 청구 서식을 한곳에서 찾습니다</span></div></li>
+        </ul>
+      </div>
+
+      <div class="svc-next">
+        <div class="svc-card">
+          <span class="tag soon">준비 중</span>
+          <h4>온라인 교육</h4>
+          <p>현장 전문가가 알아야 할 금융·보험 지식과 개인정보 취급을 평생교육 방식으로 나눕니다.</p>
+        </div>
+        <div class="svc-card">
+          <span class="tag soon">준비 중</span>
+          <h4>상담 업무 AI</h4>
+          <p>고객의 사정을 듣고 기록하는 일이 많은 소상공인·상담 전문가를 위한 업무 도구를 MySure의 경험을 바탕으로 만듭니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2>함께 써 보고 싶으신가요?</h2>
+    <p>현장 파일럿, 협업, 서비스에 관한 의견 모두 환영합니다.</p>
+    <div class="btns">
+      <a href="mailto:joen1224@gmail.com" class="btn btn-main">메일로 문의하기</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="f-brand">OnYour<span>Labs</span></div>
+      <div class="f-sub">Analysis &amp; Future Research</div>
+    </div>
+    <div class="f-links">
+      <a href="/mysure">MySure</a>
+      <a href="mailto:joen1224@gmail.com">문의</a>
+    </div>
+    <small>© 2026 OnYourLabs. All rights reserved.</small>
+  </div>
+</footer>
+
+</body>
+</html>
