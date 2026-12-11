@@ -9,6 +9,7 @@ import GaStrategyApp from './components/gaStrategy/GaStrategyApp';
 import NoticeQuestionsApp from './components/noticeQuestions/NoticeQuestionsApp';
 import AutoInsuranceCalcApp from './components/autoCalc/AutoInsuranceCalcApp';
 import ClaimFormsApp from './components/claimForms/ClaimFormsApp';
+import InsurerLinksApp from './components/insurerLinks/InsurerLinksApp';
 import { Newsletter, GoogleUser, NewsletterSummary } from './types';
 import { 
   FileCheck, 
@@ -65,7 +66,7 @@ export default function App() {
 
   // --- States ---
   const [mode, setMode] = useState<'demo' | 'drive'>('demo');
-  const [activeView, setActiveView] = useState<'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy' | 'notice-questions' | 'auto-calc' | 'claim-forms'>('newsletters');
+  const [activeView, setActiveView] = useState<'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy' | 'notice-questions' | 'auto-calc' | 'claim-forms' | 'insurer-links'>('newsletters');
   const [customClientId, setCustomClientId] = useState<string>(() => {
     return localStorage.getItem('STREAMLIT_GOOGLE_CLIENT_ID') || (import.meta as any).env.VITE_GOOGLE_CLIENT_ID || '';
   });
@@ -548,6 +549,8 @@ export default function App() {
             <AutoInsuranceCalcApp />
           ) : activeView === 'claim-forms' ? (
             <ClaimFormsApp />
+          ) : activeView === 'insurer-links' ? (
+            <InsurerLinksApp />
           ) : activeView === 'ga-strategy' ? (
             <GaStrategyApp
               googleAccessToken={googleAccessToken}

@@ -23,13 +23,14 @@ import {
   ClipboardList,
   Car,
   FileDown,
+  Building2,
 } from 'lucide-react';
 
 interface SidebarProps {
   mode: 'demo' | 'drive';
   setMode: (mode: 'demo' | 'drive') => void;
-  activeView: 'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy' | 'notice-questions' | 'auto-calc' | 'claim-forms';
-  setActiveView: (view: 'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy' | 'notice-questions' | 'auto-calc' | 'claim-forms') => void;
+  activeView: 'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy' | 'notice-questions' | 'auto-calc' | 'claim-forms' | 'insurer-links';
+  setActiveView: (view: 'newsletters' | 'calculator' | 'surgery-chat' | 'ga-strategy' | 'notice-questions' | 'auto-calc' | 'claim-forms' | 'insurer-links') => void;
   googleUser: GoogleUser | null;
   onGoogleSignIn: () => void;
   onGoogleSignOut: () => void;
@@ -230,6 +231,17 @@ export default function Sidebar({
             >
               <FileDown className="w-3.5 h-3.5" />
               보험금 청구서 모음
+            </button>
+            <button
+              onClick={() => setActiveView('insurer-links')}
+              className={`col-span-2 py-1.5 text-[11px] font-bold rounded-lg transition px-1.5 text-center cursor-pointer flex items-center justify-center gap-1 ${
+                activeView === 'insurer-links'
+                  ? 'bg-white text-[#0891b2] shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <Building2 className="w-3.5 h-3.5" />
+              보험사 바로가기
             </button>
           </div>
         </div>
