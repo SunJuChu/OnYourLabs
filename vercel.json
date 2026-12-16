@@ -1,12 +1,28 @@
 {
   "buildCommand": "vite build",
   "outputDirectory": "dist",
+  "regions": [
+    "icn1"
+  ],
   "redirects": [
-    { "source": "/", "destination": "/landing.html", "permanent": false }
+    {
+      "source": "/",
+      "destination": "/landing.html",
+      "permanent": false
+    }
   ],
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/dashboard", "destination": "/index.html" },
-    { "source": "/dashboard/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dashboard/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }
