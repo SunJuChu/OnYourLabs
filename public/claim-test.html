@@ -61,6 +61,22 @@
     </div>
   </section>
 
+  <section id="lgSec" class="hide">
+    <h2>법정대리인 (친권자)</h2>
+    <div class="hint" id="minorHint" style="margin-top:0"></div>
+    <label class="same"><input type="checkbox" id="lg1On" checked disabled> 법정대리인1</label>
+    <div class="row">
+      <div><label class="f">이름 (비우면 계약자 이름)</label><input type="text" id="lg1Name" autocomplete="off"></div>
+      <div style="flex:0 0 96px"><label class="f">관계</label><select id="lg1Rel"><option>모</option><option>부</option><option>후견인</option></select></div>
+    </div>
+    <label class="same" style="margin-top:8px"><input type="checkbox" id="lg2On"> 법정대리인2 (칸이 두 개인 보험사: KB손해보험·메리츠화재)</label>
+    <div class="row hide" id="lg2Box">
+      <div><label class="f">이름</label><input type="text" id="lg2Name" autocomplete="off"></div>
+      <div style="flex:0 0 96px"><label class="f">관계</label><select id="lg2Rel"><option>부</option><option>모</option><option>후견인</option></select></div>
+    </div>
+    <div class="hint">이름만 인쇄돼요. 서명은 부모님이 직접 해 주세요. 가족관계증명서가 함께 필요해요.</div>
+  </section>
+
   <section>
     <h2>보험금 받는 분 (수익자)</h2>
     <label class="same"><input type="checkbox" id="bnSame" checked> 피보험자 본인</label>
@@ -71,9 +87,14 @@
       <label class="f">주민등록번호</label><input type="text" id="bnRrn" inputmode="numeric" placeholder="000000-0000000" autocomplete="off">
       <label class="f">휴대폰</label><input type="tel" id="bnPhone" placeholder="010-0000-0000" autocomplete="off">
     </div>
+    <label class="f">보험금 받을 계좌</label>
+    <div class="chips">
+      <label><input type="radio" name="acctOwner" value="bn" checked>받는 분(피보험자) 계좌</label>
+      <label><input type="radio" name="acctOwner" value="ph">계약자 계좌</label>
+    </div>
     <label class="f">은행</label><input type="text" id="bank" autocomplete="off" placeholder="예: 국민은행">
     <label class="f">계좌번호</label><input type="text" id="acct" inputmode="numeric" autocomplete="off">
-    <label class="f">예금주 (비우면 받는 분 이름)</label><input type="text" id="holder" autocomplete="off">
+    <label class="f">예금주 (비우면 위에서 고른 사람 이름)</label><input type="text" id="holder" autocomplete="off">
   </section>
 
   <section>
@@ -188,13 +209,37 @@ const LABEL = { 'insured.name':'피보험자 이름', 'insured.rrn':'피보험�
   'beneficiary.name':'받는 분 이름', 'beneficiary.rrn':'받는 분 주민번호', 'beneficiary.phone':'받는 분 휴대폰', 'account.bank':'은행', 'account.number':'계좌번호', 'account.holder':'예금주',
   'policyholder.name':'계약자 이름', 'policyholder.rrnFront':'계약자 주민번호', 'policyholder.rrnBack':'계약자 주민번호',
   'kyc.idIssueY':'신분증 발급일', 'kyc.idIssueM':'신분증 발급일', 'kyc.idIssueD':'신분증 발급일', 'kyc.idIssuer':'신분증 발급기관', 'kyc.licenseNo':'운전면허번호', 'kyc.licenseSerial':'암호일련번호',
-  'claimDate.y':'작성일', 'claimDate.yy':'작성일', 'claimDate.m':'작성일', 'claimDate.d':'작성일' };
+  'legal.name1':'법정대리인 이름', 'legal.name2':'법정대리인2 이름', 'claimDate.y':'작성일', 'claimDate.yy':'작성일', 'claimDate.m':'작성일', 'claimDate.d':'작성일' };
 const sel = $('company');
 COMPANIES.forEach(c => sel.add(new Option(c.name, c.key)));
 const radio = n => document.querySelector(`input[name="${n}"]:checked`)?.value;
 const toggle = (box, show) => box.classList.toggle('hide', !show);
 
 $('phSame').onchange = e => toggle($('phBox'), !e.target.checked);
+$('lg2On').onchange = e => toggle($('lg2Box'), e.target.checked);
+// 주민번호로 만 나이 계산 → 미성년자(만 19세 미만)면 법정대리인 단락을 연다
+function ageFromRrn(v) {
+  const d = (v || '').replace(/\D/g, '');
+  if (d.length < 7) return null;
+  const g = d[6], cen = '1256'.includes(g) ? 1900 : '3478'.includes(g) ? 2000 : '90'.includes(g) ? 1800 : null;
+  if (!cen) return null;
+  const y = cen + +d.slice(0, 2), m = +d.slice(2, 4), dd = +d.slice(4, 6), t = new Date();
+  let age = t.getFullYear() - y;
+  if (t.getMonth() + 1 < m || (t.getMonth() + 1 === m && t.getDate() < dd)) age--;
+  return age;
+}
+let wasMinor = false;
+function checkMinor() {
+  const age = ageFromRrn($('insRrn').value), minor = age != null && age < 19;
+  toggle($('lgSec'), minor);
+  if (minor && !wasMinor) {   // 처음 미성년자로 바뀔 때만 기본값을 바꿔 준다 (그 뒤 손으로 바꾼 건 존중)
+    $('phSame').checked = false; toggle($('phBox'), true);
+    document.querySelector('input[name="acctOwner"][value="ph"]').checked = true;
+  }
+  if (minor) $('minorHint').textContent = `피보험자가 만 ${age}세 미성년자예요. 계약자(부모)와 법정대리인을 확인해 주세요.` + (age >= 14 ? ' (만 14세 이상은 동의서에 본인 서명도 가능)' : '');
+  wasMinor = minor;
+}
+$('insRrn').addEventListener('input', checkMinor);
 $('bnSame').onchange = e => toggle($('bnBox'), !e.target.checked);
 document.querySelectorAll('input[name="other"]').forEach(r => r.onchange = () => toggle($('otherBox'), radio('other') === '있음'));
 $('otherCo').onchange = e => toggle($('otherEtc'), e.target.value === '__etc');
@@ -220,6 +265,8 @@ function buildData() {
   const self = $('bnSame').checked;
   const bn = self ? { ...ins, relation: '본인' } : { ...person($('bnName').value, $('bnRrn').value, $('bnPhone').value), relation: $('bnRel').value };
   bn.nation = '대한민국';
+  const age = ageFromRrn($('insRrn').value), minor = age != null && age < 19;
+  const lg1 = $('lg1Name').value.trim() || ph.name;
   const acc = ymd($('accDate').value), w = ymd($('wDate').value), idd = ymd($('idIssue').value);
   const otherOn = radio('other') === '있음';
   const otherCo = $('otherCo').value === '__etc' ? $('otherEtc').value.trim() : $('otherCo').value;
@@ -228,7 +275,11 @@ function buildData() {
     insured: { ...ins, groupPolicy: '아니오' },
     policyholder: { name: ph.name, rrnFront: ph.rrnFront, rrnBack: ph.rrnBack },
     beneficiary: bn,
-    account: { bank: $('bank').value.trim(), number: $('acct').value.trim(), holder: $('holder').value.trim() || bn.name, direct: '예' },
+    account: { bank: $('bank').value.trim(), number: $('acct').value.trim(), direct: '예',
+               holder: $('holder').value.trim() || (radio('acctOwner') === 'ph' ? ph.name : bn.name) },
+    legal: minor ? { childName: ins.name, name1: lg1, rel1: $('lg1Rel').value,
+                     name2: $('lg2On').checked ? $('lg2Name').value.trim() : undefined, rel2: $('lg2On').checked ? $('lg2Rel').value : undefined } : {},
+    signer: { name: minor ? lg1 : bn.name },
     accident: { cause, dateY: acc.y, dateM: acc.m, dateD: acc.d },
     claim: { types: [...document.querySelectorAll('#types input:checked')].map(i => i.value), additional: '아니오' },
     silson: { medicalAid: radio('aid') },

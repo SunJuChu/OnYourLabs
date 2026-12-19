@@ -17,7 +17,8 @@
   "rrn": "한 칸에 한 글자 점선 네모(앞 6 / 뒤 7)",
   "account": "계좌번호도 한 칸에 한 숫자",
   "agentNotify": "설계사 안내 칸 없음",
-  "causeOnlyOne": "사고유형 4개 중 1개만 체크"
+  "causeOnlyOne": "사고유형 4개 중 1개만 체크",
+  "minor": "피보험자가 미성년자면 법정대리인(친권자) 이름을 인쇄, 서명은 부모가 직접"
  },
  "formSha256": "9cd9c4bf1a5009914c82a42183a0c4a7429ef82e02e5a1126c4a5ba429127ee5",
  "fields": [
@@ -856,7 +857,7 @@
    "h": 25.0
   },
   {
-   "key": "beneficiary.name",
+   "key": "signer.name",
    "type": "text",
    "anchor": "▶",
    "exact": true,
@@ -869,6 +870,52 @@
    "y": 751.0,
    "w": 8,
    "h": 25.0
+  },
+  {
+   "key": "legal.childName",
+   "type": "text",
+   "anchor": "[",
+   "mode": "after",
+   "optional": true,
+   "exact": true,
+   "maxW": 55,
+   "align": "left",
+   "x": 278.42,
+   "y": 751.0,
+   "w": 55.89,
+   "h": 25.0
+  },
+  {
+   "key": "legal.name1",
+   "type": "text",
+   "anchor": "성명",
+   "mode": "after",
+   "optional": true,
+   "page": 4,
+   "exact": true,
+   "row": "법정대리인1",
+   "maxW": 75,
+   "align": "left",
+   "x": 443.0,
+   "y": 477.2,
+   "w": 29.73,
+   "h": 14.0
+  },
+  {
+   "key": "legal.name2",
+   "type": "text",
+   "anchor": "성명",
+   "mode": "after",
+   "optional": true,
+   "page": 4,
+   "exact": true,
+   "row": "법정대리인2",
+   "maxW": 75,
+   "align": "left",
+   "x": 443.0,
+   "y": 511.2,
+   "w": 29.73,
+   "h": 14.0
   }
  ]
 }

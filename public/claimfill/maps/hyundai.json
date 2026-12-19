@@ -18,7 +18,8 @@
  "rules": {
   "rrn": "한 칸에 한 글자(앞 6 / 뒤 7)",
   "agentNotify": "플래너 문자안내 예/아니오 칸 있음",
-  "required": "직장/직무는 회사가 '신속 처리를 위한 필수기재'라고 표시"
+  "required": "직장/직무는 회사가 '신속 처리를 위한 필수기재'라고 표시",
+  "minor": "피보험자가 미성년자면 법정대리인(친권자) 이름을 인쇄, 서명은 부모가 직접"
  },
  "formSha256": "137e47b84a6244bb39c957501d49decdf8dfd655e5f26af873f8466509beee8b",
  "fields": [
@@ -682,7 +683,7 @@
    "h": 22.61
   },
   {
-   "key": "beneficiary.name",
+   "key": "signer.name",
    "type": "text",
    "anchor": "보험금청구인(대리인)",
    "maxW": 55,
@@ -691,6 +692,24 @@
    "y": 698.9,
    "w": 112.22,
    "h": 22.61
+  },
+  {
+   "key": "legal.name1",
+   "type": "text",
+   "anchor": "명",
+   "mode": "after",
+   "optional": true,
+   "page": 5,
+   "exact": true,
+   "row": "법정대리인",
+   "maxW": 150,
+   "size": 8,
+   "wide": true,
+   "align": "left",
+   "x": 318.46,
+   "y": 531.5,
+   "w": 18.23,
+   "h": 27.72
   }
  ]
 }

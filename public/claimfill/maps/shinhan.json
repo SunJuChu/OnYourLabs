@@ -20,7 +20,8 @@
    "운전면허번호·일련번호"
   ],
   "submit": "생보: 팩스번호는 고객이 콜센터에서 발급",
-  "agentNotify": "설계사 안내 칸 없음(접수기관 작성란은 회사용)"
+  "agentNotify": "설계사 안내 칸 없음(접수기관 작성란은 회사용)",
+  "minor": "피보험자가 미성년자면 법정대리인(친권자) 이름을 인쇄, 서명은 부모가 직접"
  },
  "formSha256": "b2caa56048138169733c95a14138993eff338daf32305b6d97e815aa25ffebd9",
  "fields": [
@@ -726,6 +727,39 @@
    "y": 661.42,
    "w": 96.4,
    "h": 13.0
+  },
+  {
+   "key": "legal.name1",
+   "type": "text",
+   "anchor": "법정대리인",
+   "mode": "after",
+   "optional": true,
+   "page": 4,
+   "exact": true,
+   "maxW": 150,
+   "size": 8,
+   "wide": true,
+   "align": "left",
+   "x": 337.75,
+   "y": 524.57,
+   "w": 13.87,
+   "h": 14.0
+  },
+  {
+   "key": "legal.rel1",
+   "type": "text",
+   "anchor": ":",
+   "mode": "after",
+   "optional": true,
+   "page": 4,
+   "exact": true,
+   "row": "법정대리인",
+   "maxW": 55,
+   "align": "left",
+   "x": 521.97,
+   "y": 520.69,
+   "w": 71.3,
+   "h": 17.01
   }
  ]
 }

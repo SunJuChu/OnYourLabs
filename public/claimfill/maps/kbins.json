@@ -21,7 +21,8 @@
   "rrn": "한 칸에 한 글자 네모(앞 6 / 뒤 7)",
   "phone": "네모 칸 3-4-4",
   "claimTypes": "청구담보 칸은 '일부청구시'에만 체크 → 기본은 비움",
-  "agentNotify": "설계사 안내 칸 없음"
+  "agentNotify": "설계사 안내 칸 없음",
+  "minor": "피보험자가 미성년자면 법정대리인(친권자) 이름을 인쇄, 서명은 부모가 직접"
  },
  "formSha256": "d19fa9d19b143765a893ea69bfc927d2e59fdaed8ea6c4d7c848cdfa1b1bebb6",
  "fields": [
@@ -929,6 +930,57 @@
    "y": 749.9,
    "w": 119.82,
    "h": 27.6
+  },
+  {
+   "key": "legal.name1",
+   "type": "text",
+   "anchor": "성명",
+   "mode": "after",
+   "optional": true,
+   "exact": true,
+   "xmin": 405,
+   "maxW": 100,
+   "xmax": 430,
+   "nth": 0,
+   "align": "left",
+   "x": 435.6,
+   "y": 749.9,
+   "w": 95.16,
+   "h": 27.6
+  },
+  {
+   "key": "legal.name1",
+   "type": "text",
+   "anchor": "성명",
+   "mode": "after",
+   "optional": true,
+   "page": 4,
+   "exact": true,
+   "xmin": 230,
+   "xmax": 260,
+   "maxW": 95,
+   "align": "left",
+   "x": 263.67,
+   "y": 518.36,
+   "w": 90.9,
+   "h": 14.0
+  },
+  {
+   "key": "legal.name2",
+   "type": "text",
+   "anchor": "성명",
+   "mode": "after",
+   "optional": true,
+   "page": 4,
+   "exact": true,
+   "xmin": 410,
+   "xmax": 440,
+   "maxW": 95,
+   "align": "left",
+   "x": 441.83,
+   "y": 531.63,
+   "w": 83.73,
+   "h": 14.0
   }
  ]
 }

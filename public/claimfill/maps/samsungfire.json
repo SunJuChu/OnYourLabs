@@ -19,7 +19,8 @@
  "rules": {
   "rrn": "앞 6 - 뒤 7 칸이 나뉘어 있음",
   "checkbox": "네모가 글자 오른쪽",
-  "agentNotify": "안내처는 수령인 휴대폰 기준, 설계사 칸 없음"
+  "agentNotify": "안내처는 수령인 휴대폰 기준, 설계사 칸 없음",
+  "minor": "피보험자가 미성년자면 법정대리인(친권자) 이름을 인쇄, 서명은 부모가 직접"
  },
  "formSha256": "640de89b446d4479b2104f73c49ca443b516a60c71fae5700c7e6b20f50c5508",
  "fields": [
@@ -534,6 +535,37 @@
    "y": 685.46,
    "w": 85.89,
    "h": 11.5
+  },
+  {
+   "key": "legal.name1",
+   "type": "text",
+   "anchor": ":",
+   "mode": "after",
+   "optional": true,
+   "exact": true,
+   "row": "법정대리인(성명)",
+   "maxW": 85,
+   "align": "left",
+   "x": 434.3,
+   "y": 671.46,
+   "w": 85.89,
+   "h": 11.5
+  },
+  {
+   "key": "legal.name1",
+   "type": "text",
+   "anchor": ":",
+   "mode": "after",
+   "optional": true,
+   "page": 5,
+   "exact": true,
+   "row": "법정대리인(성명)",
+   "maxW": 85,
+   "align": "left",
+   "x": 407.5,
+   "y": 412.49,
+   "w": 109.28,
+   "h": 14.0
   }
  ]
 }

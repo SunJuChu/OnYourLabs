@@ -39,8 +39,8 @@ export async function fillClaim({ PDFLib, fontkit, formBytes, map, data = {}, fo
       if (v == null || v === '') { if (!f.optional) missing.push(f.key); continue; }
       let text = String(v);
       if (f.yy && /^\d{4}$/.test(text)) text = text.slice(2); // 양식에 '20'이 인쇄된 연도 칸
-      const W = f.maxW ? (f.w <= 8 ? f.maxW : Math.min(f.w, f.maxW)) : f.w;  // 'after' 방식은 w가 자리표시(8)라 maxW를 쓴다
-      let size = Math.min(f.size || 8.5, f.h * 0.72);
+      const W = f.maxW ? (f.w <= 8 || f.wide ? f.maxW : Math.min(f.w, f.maxW)) : f.w;  // 'after' 방식은 w가 자리표시(8)라 maxW를 쓴다
+      let size = f.size || Math.min(8.5, f.h * 0.72);
       while (size > 5 && font.widthOfTextAtSize(text, size) > W) size -= 0.25;
       if (f.slots) {   // 네모 칸이 하나씩 그려진 곳: 칸마다 한 글자
         const chars = [...text.replace(/-/g, '')].slice(0, f.slots.length);
