@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>보험금 청구서 시험 페이지 – MySure</title>
+<style>
+  :root { --ink:#1b2440; --sub:#5b6479; --line:#e3e6ee; --bg:#f6f7fb; --pri:#2453d6; --warn:#b54708; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; color:var(--ink); background:var(--bg); font-size:15px; line-height:1.5; }
+  main { max-width:560px; margin:0 auto; padding:16px 14px 120px; }
+  h1 { font-size:20px; margin:8px 0 4px; }
+  .note { font-size:13px; color:var(--sub); background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:10px 0 14px; }
+  .note b { color:var(--ink); }
+  section { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:12px; }
+  section h2 { font-size:15px; margin:0 0 8px; }
+  label.f { display:block; font-size:13px; color:var(--sub); margin:8px 0 3px; }
+  input[type=text], input[type=tel], input[type=date], select { width:100%; padding:9px 10px; font-size:15px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
+  .row { display:flex; gap:8px; } .row > div { flex:1; min-width:0; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chips label { display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line); border-radius:999px; padding:5px 11px; font-size:14px; cursor:pointer; background:#fff; }
+  .chips input { margin:0; }
+  .chips label:has(input:checked) { border-color:var(--pri); background:#eef3ff; color:var(--pri); }
+  .same { display:flex; align-items:center; gap:6px; font-size:14px; margin:4px 0; }
+  .hide { display:none; }
+  details summary { cursor:pointer; font-weight:600; font-size:15px; }
+  .hint { font-size:12px; color:var(--sub); margin-top:4px; }
+  .bar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:10px 14px; }
+  .bar .in { max-width:560px; margin:0 auto; display:flex; gap:8px; }
+  button { font-size:15px; border-radius:10px; padding:12px 14px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  button.pri { flex:1; background:var(--pri); color:#fff; border-color:var(--pri); font-weight:600; }
+  button:disabled { opacity:.5; }
+  #msg { font-size:13px; margin-top:6px; color:var(--sub); white-space:pre-line; }
+  #msg.warn { color:var(--warn); }
+</style>
+</head>
+<body>
+<main>
+  <h1>보험금 청구서 시험 페이지</h1>
+  <div class="note">
+    입력한 정보는 <b>이 기기 브라우저 안에서만</b> 청구서 PDF로 바뀌고, 서버로 보내거나 저장하지 않아요. 창을 닫으면 사라집니다.<br>
+    시험용이라 실제 정보는 <b>변형해서</b> 넣어 주세요. 주소·직업·직장명·병명·질병코드는 일부러 묻지 않아요.
+  </div>
+
+  <section>
+    <h2>보험사</h2>
+    <select id="company"></select>
+    <div class="hint" id="companyHint"></div>
+  </section>
+
+  <section>
+    <h2>피보험자 (사고 당사자)</h2>
+    <label class="f">이름</label><input type="text" id="insName" autocomplete="off">
+    <label class="f">주민등록번호</label><input type="text" id="insRrn" inputmode="numeric" placeholder="000000-0000000" autocomplete="off">
+    <label class="f">휴대폰</label><input type="tel" id="insPhone" placeholder="010-0000-0000" autocomplete="off">
+    <label class="same"><input type="checkbox" id="phSame" checked> 계약자도 같은 사람</label>
+    <div id="phBox" class="hide">
+      <label class="f">계약자 이름</label><input type="text" id="phName" autocomplete="off">
+      <label class="f">계약자 주민등록번호</label><input type="text" id="phRrn" inputmode="numeric" placeholder="000000-0000000" autocomplete="off">
+    </div>
+  </section>
+
+  <section>
+    <h2>보험금 받는 분 (수익자)</h2>
+    <label class="same"><input type="checkbox" id="bnSame" checked> 피보험자 본인</label>
+    <div id="bnBox" class="hide">
+      <label class="f">관계</label>
+      <select id="bnRel"><option>배우자</option><option>부모</option><option>자녀</option><option>형제자매</option></select>
+      <label class="f">이름</label><input type="text" id="bnName" autocomplete="off">
+      <label class="f">주민등록번호</label><input type="text" id="bnRrn" inputmode="numeric" placeholder="000000-0000000" autocomplete="off">
+      <label class="f">휴대폰</label><input type="tel" id="bnPhone" placeholder="010-0000-0000" autocomplete="off">
+    </div>
+    <label class="f">은행</label><input type="text" id="bank" autocomplete="off" placeholder="예: 국민은행">
+    <label class="f">계좌번호</label><input type="text" id="acct" inputmode="numeric" autocomplete="off">
+    <label class="f">예금주 (비우면 받는 분 이름)</label><input type="text" id="holder" autocomplete="off">
+  </section>
+
+  <section>
+    <h2>사고 · 청구 내용 (큰 단락만)</h2>
+    <label class="f">발생 원인</label>
+    <div class="chips" id="cause">
+      <label><input type="radio" name="cause" value="질병" checked>질병</label>
+      <label><input type="radio" name="cause" value="재해">재해(상해)</label>
+      <label><input type="radio" name="cause" value="교통사고">교통사고</label>
+    </div>
+    <label class="f">청구 사유 (여러 개 가능)</label>
+    <div class="chips" id="types">
+      <label><input type="checkbox" value="통원">통원</label>
+      <label><input type="checkbox" value="입원">입원</label>
+      <label><input type="checkbox" value="수술">수술</label>
+      <label><input type="checkbox" value="진단">진단</label>
+      <label><input type="checkbox" value="실손">실손</label>
+      <label><input type="checkbox" value="골절">골절</label>
+      <label><input type="checkbox" value="장해">장해</label>
+      <label><input type="checkbox" value="치아">치아</label>
+      <label><input type="checkbox" value="사망">사망</label>
+    </div>
+    <label class="f">사고(병원 간) 날짜 — 정확하지 않으면 비워 두세요</label>
+    <input type="date" id="accDate">
+    <label class="f">의료급여 수급권자</label>
+    <div class="chips">
+      <label><input type="radio" name="aid" value="아니오" checked>아니오</label>
+      <label><input type="radio" name="aid" value="예">예</label>
+    </div>
+  </section>
+
+  <section>
+    <h2>다른 보험사 가입</h2>
+    <div class="chips">
+      <label><input type="radio" name="other" value="없음" checked>없음</label>
+      <label><input type="radio" name="other" value="있음">있음</label>
+    </div>
+    <div id="otherBox" class="hide">
+      <label class="f">회사 이름</label>
+      <select id="otherCo">
+        <option>삼성화재</option><option>현대해상</option><option>DB손해보험</option><option>KB손해보험</option>
+        <option>메리츠화재</option><option>한화손해보험</option><option>흥국화재</option><option>롯데손해보험</option>
+        <option>NH농협손해보험</option><option>삼성생명</option><option>한화생명</option><option>교보생명</option><option value="__etc">기타(직접 입력)</option>
+      </select>
+      <input type="text" id="otherEtc" class="hide" placeholder="회사 이름" autocomplete="off" style="margin-top:6px">
+      <label class="f">그 회사에 실손 가입</label>
+      <div class="chips">
+        <label><input type="radio" name="otherSilson" value="예" checked>예</label>
+        <label><input type="radio" name="otherSilson" value="아니오">아니오</label>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <details id="kycBox">
+      <summary>신원확인 (미래에셋생명 · 신한라이프)</summary>
+      <label class="f">신분증</label>
+      <div class="chips">
+        <label><input type="radio" name="idType" value="주민등록증" checked>주민등록증</label>
+        <label><input type="radio" name="idType" value="운전면허증">운전면허증</label>
+      </div>
+      <label class="f">발급일</label><input type="date" id="idIssue">
+      <label class="f">발급기관 (신한)</label><input type="text" id="idIssuer" autocomplete="off">
+      <div id="licBox" class="hide">
+        <label class="f">운전면허번호</label><input type="text" id="licNo" autocomplete="off">
+        <label class="f">암호일련번호</label><input type="text" id="licSerial" autocomplete="off">
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <details>
+      <summary>설계사 정보 (교보생명 대리접수 칸)</summary>
+      <label class="f">설계사 이름</label><input type="text" id="agName" autocomplete="off">
+      <label class="f">설계사 휴대폰</label><input type="tel" id="agPhone" autocomplete="off">
+      <label class="f">소속 지점</label><input type="text" id="agBranch" autocomplete="off">
+      <label class="f">설계사 코드</label><input type="text" id="agId" autocomplete="off">
+    </details>
+  </section>
+
+  <section>
+    <h2>안내 받기</h2>
+    <label class="same"><input type="checkbox" id="ntAgent" checked> 담당 설계사에게도 안내 (칸이 있는 보험사만)</label>
+    <label class="f">작성일</label><input type="date" id="wDate">
+    <label class="same" style="margin-top:10px"><input type="checkbox" id="debug"> 칸확인용으로 만들기 (입력 대신 칸 위치 표시)</label>
+  </section>
+
+  <div id="msg"></div>
+</main>
+
+<div class="bar"><div class="in">
+  <button class="pri" id="go">청구서 PDF 만들기</button>
+</div></div>
+
+<script src="/claimfill/lib/pdf-lib.min.js"></script>
+<script src="/claimfill/lib/fontkit.umd.min.js"></script>
+<script type="module">
+import { fillClaim } from '/claimfill/fillcore.mjs';
+
+const COMPANIES = [
+  { key:'samsungfire', name:'삼성화재' },
+  { key:'hyundai', name:'현대해상' },
+  { key:'db', name:'DB손해보험' },
+  { key:'kbins', name:'KB손해보험' },
+  { key:'meritz', name:'메리츠화재' },
+  { key:'kyobo', name:'교보생명' },
+  { key:'miraeasset', name:'미래에셋생명' },
+  { key:'shinhan', name:'신한라이프' },
+];
+const $ = id => document.getElementById(id);
+const LABEL = { 'insured.name':'피보험자 이름', 'insured.rrn':'피보험자 주민번호', 'insured.rrnFront':'피보험자 주민번호', 'insured.rrnBack':'피보험자 주민번호', 'insured.phone':'피보험자 휴대폰',
+  'beneficiary.name':'받는 분 이름', 'beneficiary.rrn':'받는 분 주민번호', 'beneficiary.phone':'받는 분 휴대폰', 'account.bank':'은행', 'account.number':'계좌번호', 'account.holder':'예금주',
+  'policyholder.name':'계약자 이름', 'policyholder.rrnFront':'계약자 주민번호', 'policyholder.rrnBack':'계약자 주민번호',
+  'kyc.idIssueY':'신분증 발급일', 'kyc.idIssueM':'신분증 발급일', 'kyc.idIssueD':'신분증 발급일', 'kyc.idIssuer':'신분증 발급기관', 'kyc.licenseNo':'운전면허번호', 'kyc.licenseSerial':'암호일련번호',
+  'claimDate.y':'작성일', 'claimDate.yy':'작성일', 'claimDate.m':'작성일', 'claimDate.d':'작성일' };
+const sel = $('company');
+COMPANIES.forEach(c => sel.add(new Option(c.name, c.key)));
+const radio = n => document.querySelector(`input[name="${n}"]:checked`)?.value;
+const toggle = (box, show) => box.classList.toggle('hide', !show);
+
+$('phSame').onchange = e => toggle($('phBox'), !e.target.checked);
+$('bnSame').onchange = e => toggle($('bnBox'), !e.target.checked);
+document.querySelectorAll('input[name="other"]').forEach(r => r.onchange = () => toggle($('otherBox'), radio('other') === '있음'));
+$('otherCo').onchange = e => toggle($('otherEtc'), e.target.value === '__etc');
+document.querySelectorAll('input[name="idType"]').forEach(r => r.onchange = () => toggle($('licBox'), radio('idType') === '운전면허증'));
+const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+$('wDate').value = today.toISOString().slice(0, 10);
+const hint = () => { $('companyHint').textContent = ['miraeasset','shinhan'].includes(sel.value) ? '이 보험사는 아래 "신원확인"도 채워 주세요.' : sel.value === 'kyobo' ? '설계사 대리접수 칸이 있어요 (아래 "설계사 정보").' : ''; };
+sel.onchange = hint; hint();
+
+// 숫자만 남기고 모양 맞추기
+const digits = s => (s || '').replace(/\D/g, '');
+const rrnFmt = s => { const d = digits(s); return d.length > 6 ? d.slice(0, 6) + '-' + d.slice(6, 13) : d; };
+const phoneFmt = s => { const d = digits(s); if (d.length < 10) return d; return d.length === 10 ? `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}` : `${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7,11)}`; };
+const person = (name, rrn, phone) => {
+  const r = rrnFmt(rrn), [f = '', b = ''] = r.split('-');
+  return { name: name.trim(), rrn: r, rrnFront: f, rrnBack: b, rrnBack1: b.slice(0, 1), phone: phoneFmt(phone) };
+};
+const ymd = v => { if (!v) return {}; const [y, m, d] = v.split('-'); return { y, m, d }; };
+
+function buildData() {
+  const ins = person($('insName').value, $('insRrn').value, $('insPhone').value);
+  const ph = $('phSame').checked ? ins : person($('phName').value, $('phRrn').value, '');
+  const self = $('bnSame').checked;
+  const bn = self ? { ...ins, relation: '본인' } : { ...person($('bnName').value, $('bnRrn').value, $('bnPhone').value), relation: $('bnRel').value };
+  bn.nation = '대한민국';
+  const acc = ymd($('accDate').value), w = ymd($('wDate').value), idd = ymd($('idIssue').value);
+  const otherOn = radio('other') === '있음';
+  const otherCo = $('otherCo').value === '__etc' ? $('otherEtc').value.trim() : $('otherCo').value;
+  const cause = radio('cause');
+  return {
+    insured: { ...ins, groupPolicy: '아니오' },
+    policyholder: { name: ph.name, rrnFront: ph.rrnFront, rrnBack: ph.rrnBack },
+    beneficiary: bn,
+    account: { bank: $('bank').value.trim(), number: $('acct').value.trim(), holder: $('holder').value.trim() || bn.name, direct: '예' },
+    accident: { cause, dateY: acc.y, dateM: acc.m, dateD: acc.d },
+    claim: { types: [...document.querySelectorAll('#types input:checked')].map(i => i.value), additional: '아니오' },
+    silson: { medicalAid: radio('aid') },
+    other: otherOn ? { company: otherCo, count: '1', silson: radio('otherSilson') } : { silson: '아니오' },
+    kyc: { owner: '예', resident: '거주', idType: radio('idType'), idIssueY: idd.y, idIssueM: idd.m, idIssueD: idd.d,
+           idIssuer: $('idIssuer').value.trim(), licenseNo: $('licNo').value.trim(), licenseSerial: $('licSerial').value.trim() },
+    agent: { name: $('agName').value.trim(), phone: phoneFmt($('agPhone').value), branch: $('agBranch').value.trim(), id: $('agId').value.trim() },
+    notify: { agent: $('ntAgent').checked ? '신청' : '미신청', target: '피보험자', review: '문자', statement: '모바일', payReason: '신청', adjust: '신청', adjustResult: '문자' },
+    pay: { method: '일시금' },
+    consent: { explained: '예' },
+    claimDate: { y: w.y, yy: w.y ? w.y.slice(2) : undefined, m: w.m, d: w.d },
+  };
+}
+
+// 글꼴·라이브러리는 한 번만 받아 둔다 (고객 정보와 무관한 파일만 서버에서 받음)
+let fontP;
+const fetchBytes = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url} 불러오기 실패 (${r.status})`); return new Uint8Array(await r.arrayBuffer()); };
+const sha256 = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('');
+const msg = (t, warn) => { $('msg').textContent = t; $('msg').className = warn ? 'warn' : ''; };
+
+$('go').onclick = async () => {
+  const btn = $('go'); btn.disabled = true;
+  const c = COMPANIES.find(x => x.key === sel.value);
+  const debug = $('debug').checked;
+  // 미리 새 창을 열어 둬야 휴대폰에서 팝업이 막히지 않는다
+  const win = window.open('', '_blank');
+  try {
+    msg('만드는 중…');
+    fontP ||= fetchBytes('/claimfill/kr-subset.ttf');
+    const [map, formBytes, fontBytes] = await Promise.all([
+      fetch(`/claimfill/maps/${c.key}.json`).then(r => r.json()),
+      fetchBytes(`/claimfill/forms/${c.key}.pdf`),
+      fontP,
+    ]);
+    const warns = [];
+    if (map.formSha256 && map.formSha256 !== await sha256(formBytes)) warns.push('⚠ 양식 파일이 지도를 만들 때와 달라요. 칸이 어긋날 수 있어요.');
+    const data = debug ? {} : buildData();
+    if (!debug && !data.insured.name) warns.push('피보험자 이름이 비어 있어요.');
+    const r = await fillClaim({ PDFLib: window.PDFLib, fontkit: window.fontkit, formBytes, map, data, fontBytes, debug });
+    const blob = new Blob([r.bytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    if (win) win.location.href = url;
+    const a = document.createElement('a');
+    a.href = url; a.download = `${c.name}_청구서${debug ? '_칸확인용' : ''}.pdf`;
+    if (!win) a.click();
+    msg(`${c.name} 청구서 ${r.pages}쪽 완료 (원본 ${r.srcPages}쪽 중 필요한 쪽만). 새 창에서 출력하세요.` +
+        (r.missing.length && !debug ? `\n이 보험사에 필요한데 비어 있는 칸: ${[...new Set(r.missing.map(k => LABEL[k] || k))].join(', ')}` : '') + (warns.length ? '\n' + warns.join('\n') : ''), warns.length > 0);
+    setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
+  } catch (e) {
+    if (win) win.close();
+    msg('만들지 못했어요: ' + e.message, true);
+  } finally { btn.disabled = false; }
+};
+</script>
+</body>
+</html>

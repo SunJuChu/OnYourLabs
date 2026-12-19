@@ -1,0 +1,934 @@
+{
+ "insurer": "KB손해보험",
+ "form": "보험금청구서(장기·질병/상해, 인보험用)",
+ "kind": "손보",
+ "outputPages": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "pageNotes": {
+  "1": "보험금 청구서",
+  "2-4": "[필수] 보험금 청구를 위한 상세 동의서",
+  "5": "지급 절차 안내(제외)"
+ },
+ "checkDefaults": {
+  "bigBox": true,
+  "reach": 34
+ },
+ "rules": {
+  "rrn": "한 칸에 한 글자 네모(앞 6 / 뒤 7)",
+  "phone": "네모 칸 3-4-4",
+  "claimTypes": "청구담보 칸은 '일부청구시'에만 체크 → 기본은 비움",
+  "agentNotify": "설계사 안내 칸 없음"
+ },
+ "formSha256": "d19fa9d19b143765a893ea69bfc927d2e59fdaed8ea6c4d7c848cdfa1b1bebb6",
+ "fields": [
+  {
+   "key": "insured.name",
+   "type": "text",
+   "anchor": "성명",
+   "exact": true,
+   "nth": 0,
+   "align": "left",
+   "x": 111.2,
+   "y": 99.92,
+   "w": 66.45,
+   "h": 14.0
+  },
+  {
+   "key": "insured.rrnFront",
+   "type": "text",
+   "anchor": "-",
+   "exact": true,
+   "row": "성명",
+   "rowTol": 2,
+   "nth": 0,
+   "mode": "boxesBefore",
+   "count": 6,
+   "reach": 230,
+   "slots": [
+    [
+     226.0,
+     22.5
+    ],
+    [
+     250.75,
+     22.25
+    ],
+    [
+     275.25,
+     22.25
+    ],
+    [
+     299.75,
+     22.25
+    ],
+    [
+     324.5,
+     22.5
+    ],
+    [
+     349.25,
+     22.25
+    ]
+   ],
+   "x": 226.0,
+   "y": 94.25,
+   "w": 145.5,
+   "h": 22.25
+  },
+  {
+   "key": "insured.rrnBack",
+   "type": "text",
+   "anchor": "-",
+   "exact": true,
+   "row": "성명",
+   "rowTol": 2,
+   "nth": 0,
+   "mode": "boxesAfter",
+   "count": 7,
+   "reach": 210,
+   "slots": [
+    [
+     387.75,
+     22.5
+    ],
+    [
+     412.75,
+     22.25
+    ],
+    [
+     437.25,
+     22.25
+    ],
+    [
+     462.25,
+     22.25
+    ],
+    [
+     487.0,
+     22.25
+    ],
+    [
+     512.25,
+     21.25
+    ],
+    [
+     536.5,
+     21.25
+    ]
+   ],
+   "x": 387.75,
+   "y": 94.25,
+   "w": 170.0,
+   "h": 22.25
+  },
+  {
+   "key": "insured.phone",
+   "type": "text",
+   "anchor": "-",
+   "exact": true,
+   "row": "휴대전화",
+   "nth": 0,
+   "part": 0,
+   "mode": "boxesBefore",
+   "count": 3,
+   "reach": 120,
+   "slots": [
+    [
+     128.25,
+     22.5
+    ],
+    [
+     153.75,
+     21.25
+    ],
+    [
+     178.25,
+     21.25
+    ]
+   ],
+   "x": 128.25,
+   "y": 124.75,
+   "w": 71.25,
+   "h": 22.25
+  },
+  {
+   "key": "insured.phone",
+   "type": "text",
+   "anchor": "-",
+   "exact": true,
+   "row": "휴대전화",
+   "nth": 0,
+   "part": 1,
+   "mode": "boxesAfter",
+   "count": 4,
+   "reach": 110,
+   "slots": [
+    [
+     220.5,
+     22.25
+    ],
+    [
+     245.5,
+     22.25
+    ],
+    [
+     270.0,
+     22.25
+    ],
+    [
+     294.75,
+     22.5
+    ]
+   ],
+   "x": 220.5,
+   "y": 124.75,
+   "w": 96.75,
+   "h": 22.25
+  },
+  {
+   "key": "insured.phone",
+   "type": "text",
+   "anchor": "-",
+   "exact": true,
+   "row": "휴대전화",
+   "nth": 1,
+   "part": 2,
+   "mode": "boxesAfter",
+   "count": 4,
+   "reach": 110,
+   "slots": [
+    [
+     336.25,
+     22.5
+    ],
+    [
+     362.0,
+     21.25
+    ],
+    [
+     386.5,
+     21.25
+    ],
+    [
+     410.5,
+     22.25
+    ]
+   ],
+   "x": 336.25,
+   "y": 124.25,
+   "w": 96.5,
+   "h": 22.25
+  },
+  {
+   "key": "insured.job",
+   "type": "text",
+   "anchor": "직장명/",
+   "optional": true,
+   "align": "left",
+   "x": 507.98,
+   "y": 121.93,
+   "w": 73.52,
+   "h": 27.41
+  },
+  {
+   "key": "insured.address",
+   "type": "text",
+   "anchor": "주소",
+   "exact": true,
+   "nth": 0,
+   "optional": true,
+   "align": "left",
+   "x": 111.2,
+   "y": 149.34,
+   "w": 349.45,
+   "h": 27.99
+  },
+  {
+   "bigBox": true,
+   "reach": 34,
+   "key": "silson.medicalAid",
+   "type": "check",
+   "anchor": "대상",
+   "exact": true,
+   "nth": 0,
+   "when": "예",
+   "x": 517.25,
+   "y": 154.0,
+   "w": 19.0,
+   "h": 19.0
+  },
+  {
+   "key": "policyholder.name",
+   "type": "text",
+   "anchor": "성명",
+   "row": "보험계약자",
+   "optional": true,
+   "align": "left",
+   "x": 111.2,
+   "y": 188.59,
+   "w": 66.45,
+   "h": 14.0
+  },
+  {
+   "key": "policyholder.rrnFront",
+   "type": "text",
+   "anchor": "-",
+   "exact": true,
+   "row": "보험계약자",
+   "mode": "boxesBefore",
+   "count": 6,
+   "reach": 230,
+   "optional": true,
+   "slots": [
+    [
+     226.0,
+     22.5
+    ],
+    [
+     250.75,
+     22.25
+    ],
+    [
+     275.25,
+     22.25
+    ],
+    [
+     299.75,
+     22.25
+    ],
+    [
+     324.5,
+     22.5
+    ],
+    [
+     349.25,
+     22.25
+    ]
+   ],
+   "x": 226.0,
+   "y": 182.5,
+   "w": 145.5,
+   "h": 22.25
+  },
+  {
+   "key": "policyholder.rrnBack",
+   "type": "text",
+   "anchor": "-",
+   "exact": true,
+   "row": "보험계약자",
+   "mode": "boxesAfter",
+   "count": 7,
+   "reach": 210,
+   "optional": true,
+   "slots": [
+    [
+     387.75,
+     22.5
+    ],
+    [
+     412.75,
+     22.25
+    ],
+    [
+     437.25,
+     22.25
+    ],
+    [
+     462.25,
+     22.25
+    ],
+    [
+     487.0,
+     22.25
+    ],
+    [
+     512.25,
+     21.25
+    ],
+    [
+     536.5,
+     21.25
+    ]
+   ],
+   "x": 387.75,
+   "y": 182.5,
+   "w": 170.0,
+   "h": 22.25
+  },
+  {
+   "bigBox": true,
+   "reach": 34,
+   "key": "notify.target",
+   "type": "check",
+   "anchor": "보험계약자",
+   "row": "피보험자",
+   "when": "계약자",
+   "x": 87.0,
+   "y": 212.25,
+   "w": 21.75,
+   "h": 22.25
+  },
+  {
+   "bigBox": true,
+   "reach": 34,
+   "key": "notify.target",
+   "type": "check",
+   "anchor": "피보험자",
+   "exact": true,
+   "row": "보험계약자",
+   "when": "피보험자",
+   "x": 198.5,
+   "y": 212.25,
+   "w": 21.75,
+   "h": 22.25
+  },
+  {
+   "key": "beneficiary.phone",
+   "type": "text",
+   "anchor": "-",
+   "exact": true,
+   "row": "휴대전화",
+   "nth": 2,
+   "part": 0,
+   "mode": "boxesBefore",
+   "count": 3,
+   "reach": 120,
+   "slots": [
+    [
+     128.75,
+     21.5
+    ],
+    [
+     153.75,
+     21.25
+    ],
+    [
+     178.25,
+     21.25
+    ]
+   ],
+   "x": 128.75,
+   "y": 241.25,
+   "w": 70.75,
+   "h": 21.25
+  },
+  {
+   "key": "beneficiary.phone",
+   "type": "text",
+   "anchor": "-",
+   "exact": true,
+   "row": "휴대전화",
+   "nth": 2,
+   "part": 1,
+   "mode": "boxesAfter",
+   "count": 4,
+   "reach": 110,
+   "slots": [
+    [
+     221.0,
+     21.25
+    ],
+    [
+     246.0,
+     21.25
+    ],
+    [
+     270.5,
+     21.25
+    ],
+    [
+     295.25,
+     21.25
+    ]
+   ],
+   "x": 221.0,
+   "y": 241.25,
+   "w": 95.5,
+   "h": 21.25
+  },
+  {
+   "key": "beneficiary.phone",
+   "type": "text",
+   "anchor": "-",
+   "exact": true,
+   "row": "휴대전화",
+   "nth": 3,
+   "part": 2,
+   "mode": "boxesAfter",
+   "count": 4,
+   "reach": 110,
+   "slots": [
+    [
+     336.25,
+     22.5
+    ],
+    [
+     362.0,
+     21.25
+    ],
+    [
+     386.5,
+     21.25
+    ],
+    [
+     410.5,
+     22.25
+    ]
+   ],
+   "x": 336.25,
+   "y": 240.25,
+   "w": 96.5,
+   "h": 22.25
+  },
+  {
+   "bigBox": true,
+   "reach": 34,
+   "key": "other.company",
+   "type": "check",
+   "anchor": "있음",
+   "row": "없음",
+   "whenNotIn": [],
+   "x": 314.25,
+   "y": 319.5,
+   "w": 19.0,
+   "h": 19.0
+  },
+  {
+   "bigBox": true,
+   "reach": 34,
+   "key": "other.company",
+   "type": "check",
+   "anchor": "없음",
+   "row": "있음",
+   "whenEmpty": true,
+   "x": 381.5,
+   "y": 319.5,
+   "w": 19.0,
+   "h": 19.0
+  },
+  {
+   "bigBox": true,
+   "reach": 26,
+   "key": "other.company",
+   "type": "check",
+   "anchor": "삼성",
+   "exact": true,
+   "row": "보험회사",
+   "when": "삼성화재",
+   "x": 71.75,
+   "y": 341.0,
+   "w": 26.25,
+   "h": 24.25
+  },
+  {
+   "bigBox": true,
+   "reach": 26,
+   "key": "other.company",
+   "type": "check",
+   "anchor": "현대",
+   "exact": true,
+   "row": "보험회사",
+   "when": "현대해상",
+   "x": 120.75,
+   "y": 341.0,
+   "w": 26.25,
+   "h": 24.25
+  },
+  {
+   "bigBox": true,
+   "reach": 26,
+   "key": "other.company",
+   "type": "check",
+   "anchor": "DB",
+   "exact": true,
+   "row": "보험회사",
+   "when": "DB손해보험",
+   "x": 170.25,
+   "y": 341.0,
+   "w": 26.25,
+   "h": 24.25
+  },
+  {
+   "bigBox": true,
+   "reach": 26,
+   "key": "other.company",
+   "type": "check",
+   "anchor": "메리츠",
+   "exact": true,
+   "row": "보험회사",
+   "when": "메리츠화재",
+   "x": 213.25,
+   "y": 341.0,
+   "w": 26.25,
+   "h": 24.25
+  },
+  {
+   "bigBox": true,
+   "reach": 26,
+   "key": "other.company",
+   "type": "check",
+   "anchor": "한화",
+   "exact": true,
+   "row": "보험회사",
+   "when": "한화손해보험",
+   "x": 270.25,
+   "y": 341.0,
+   "w": 26.25,
+   "h": 24.25
+  },
+  {
+   "bigBox": true,
+   "reach": 26,
+   "key": "other.company",
+   "type": "check",
+   "anchor": "흥국",
+   "exact": true,
+   "row": "보험회사",
+   "when": "흥국화재",
+   "x": 319.75,
+   "y": 336.5,
+   "w": 26.25,
+   "h": 28.75
+  },
+  {
+   "bigBox": true,
+   "reach": 26,
+   "key": "other.company",
+   "type": "check",
+   "anchor": "롯데",
+   "exact": true,
+   "row": "보험회사",
+   "when": "롯데손해보험",
+   "x": 369.5,
+   "y": 336.5,
+   "w": 26.25,
+   "h": 28.75
+  },
+  {
+   "bigBox": true,
+   "reach": 26,
+   "key": "other.company",
+   "type": "check",
+   "anchor": "농협",
+   "exact": true,
+   "row": "보험회사",
+   "when": "NH농협손해보험",
+   "x": 419.0,
+   "y": 341.0,
+   "w": 26.25,
+   "h": 24.25
+  },
+  {
+   "bigBox": true,
+   "reach": 26,
+   "key": "other.company",
+   "type": "check",
+   "anchor": "기타",
+   "exact": true,
+   "row": "보험회사",
+   "whenNotIn": [
+    "삼성화재",
+    "현대해상",
+    "DB손해보험",
+    "메리츠화재",
+    "한화손해보험",
+    "흥국화재",
+    "롯데손해보험",
+    "NH농협손해보험"
+   ],
+   "x": 467.75,
+   "y": 341.0,
+   "w": 26.25,
+   "h": 24.25
+  },
+  {
+   "key": "other.company",
+   "type": "text",
+   "anchor": "(",
+   "exact": true,
+   "row": "보험회사",
+   "mode": "after",
+   "unlessIn": [
+    "삼성화재",
+    "현대해상",
+    "DB손해보험",
+    "메리츠화재",
+    "한화손해보험",
+    "흥국화재",
+    "롯데손해보험",
+    "NH농협손해보험"
+   ],
+   "optional": true,
+   "align": "left",
+   "x": 518.4,
+   "y": 341.5,
+   "w": 42.45,
+   "h": 23.19
+  },
+  {
+   "bigBox": true,
+   "reach": 34,
+   "key": "accident.cause",
+   "type": "check",
+   "anchor": "상",
+   "exact": true,
+   "row": "사고사항",
+   "when": "재해",
+   "x": 86.5,
+   "y": 384.0,
+   "w": 19.0,
+   "h": 19.0
+  },
+  {
+   "bigBox": true,
+   "reach": 34,
+   "key": "accident.cause",
+   "type": "check",
+   "anchor": "질",
+   "exact": true,
+   "row": "사고사항",
+   "when": "질병",
+   "x": 165.75,
+   "y": 384.0,
+   "w": 19.0,
+   "h": 19.0
+  },
+  {
+   "bigBox": true,
+   "reach": 34,
+   "key": "accident.cause",
+   "type": "check",
+   "anchor": "교",
+   "exact": true,
+   "row": "사고사항",
+   "when": "교통사고",
+   "x": 241.0,
+   "y": 384.0,
+   "w": 19.0,
+   "h": 19.0
+  },
+  {
+   "bigBox": true,
+   "reach": 34,
+   "key": "claim.additional",
+   "type": "check",
+   "anchor": "추가청구",
+   "row": "사고사항",
+   "when": "예",
+   "x": 349.5,
+   "y": 384.0,
+   "w": 19.0,
+   "h": 19.0
+  },
+  {
+   "key": "accident.dateY",
+   "type": "text",
+   "anchor": "년",
+   "exact": true,
+   "row": "월",
+   "rowTol": 3,
+   "mode": "boxesBefore",
+   "count": 4,
+   "reach": 140,
+   "optional": true,
+   "slots": [
+    [
+     77.25,
+     22.25
+    ],
+    [
+     105.75,
+     22.25
+    ],
+    [
+     133.25,
+     22.25
+    ],
+    [
+     161.75,
+     22.25
+    ]
+   ],
+   "x": 77.25,
+   "y": 411.75,
+   "w": 106.75,
+   "h": 22.5
+  },
+  {
+   "key": "accident.dateM",
+   "type": "text",
+   "anchor": "월",
+   "exact": true,
+   "row": "년",
+   "rowTol": 3,
+   "mode": "boxesBefore",
+   "count": 2,
+   "reach": 70,
+   "optional": true,
+   "slots": [
+    [
+     204.25,
+     22.25
+    ],
+    [
+     232.75,
+     22.25
+    ]
+   ],
+   "x": 204.25,
+   "y": 411.75,
+   "w": 50.75,
+   "h": 22.5
+  },
+  {
+   "key": "accident.dateD",
+   "type": "text",
+   "anchor": "일",
+   "exact": true,
+   "row": "년",
+   "rowTol": 3,
+   "mode": "boxesBefore",
+   "count": 2,
+   "reach": 70,
+   "optional": true,
+   "slots": [
+    [
+     275.75,
+     22.25
+    ],
+    [
+     304.25,
+     22.25
+    ]
+   ],
+   "x": 275.75,
+   "y": 411.75,
+   "w": 50.75,
+   "h": 22.5
+  },
+  {
+   "key": "accident.place",
+   "type": "text",
+   "anchor": "사고장소",
+   "optional": true,
+   "align": "left",
+   "x": 412.59,
+   "y": 409.89,
+   "w": 168.91,
+   "h": 14.0
+  },
+  {
+   "key": "accident.hospital",
+   "type": "text",
+   "anchor": "병원명(진료과)",
+   "optional": true,
+   "align": "left",
+   "x": 412.59,
+   "y": 438.93,
+   "w": 168.91,
+   "h": 28.34
+  },
+  {
+   "key": "accident.diagnosis",
+   "type": "text",
+   "anchor": "진단명",
+   "optional": true,
+   "align": "left",
+   "x": 412.59,
+   "y": 467.27,
+   "w": 168.91,
+   "h": 24.89
+  },
+  {
+   "key": "account.bank",
+   "type": "text",
+   "anchor": "은행명",
+   "row": "계좌번호",
+   "align": "left",
+   "x": 113.08,
+   "y": 648.42,
+   "w": 78.65,
+   "h": 27.58
+  },
+  {
+   "key": "account.number",
+   "type": "text",
+   "anchor": "계좌번호",
+   "row": "은행명",
+   "align": "left",
+   "x": 246.35,
+   "y": 648.42,
+   "w": 213.91,
+   "h": 27.58
+  },
+  {
+   "key": "account.holder",
+   "type": "text",
+   "anchor": "예금주",
+   "row": "은행명",
+   "align": "left",
+   "x": 508.12,
+   "y": 648.42,
+   "w": 73.38,
+   "h": 27.58
+  },
+  {
+   "key": "claimDate.y",
+   "type": "text",
+   "anchor": "년",
+   "exact": true,
+   "row": "서명(인)",
+   "mode": "before",
+   "align": "right",
+   "x": 36.63,
+   "y": 749.9,
+   "w": 30.0,
+   "h": 27.6
+  },
+  {
+   "key": "claimDate.m",
+   "type": "text",
+   "anchor": "월",
+   "exact": true,
+   "row": "서명(인)",
+   "mode": "before",
+   "align": "right",
+   "x": 79.43,
+   "y": 749.9,
+   "w": 26.44,
+   "h": 27.6
+  },
+  {
+   "key": "claimDate.d",
+   "type": "text",
+   "anchor": "일",
+   "exact": true,
+   "row": "서명(인)",
+   "mode": "before",
+   "align": "right",
+   "x": 118.67,
+   "y": 749.9,
+   "w": 21.93,
+   "h": 27.6
+  },
+  {
+   "key": "beneficiary.name",
+   "type": "text",
+   "anchor": "성명",
+   "exact": true,
+   "row": "서명(인)",
+   "xmax": 300,
+   "mode": "after",
+   "dx": 4,
+   "align": "left",
+   "x": 188.6,
+   "y": 749.9,
+   "w": 119.82,
+   "h": 27.6
+  }
+ ]
+}
