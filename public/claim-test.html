@@ -89,7 +89,7 @@
     </div>
     <label class="f">보험금 받을 계좌</label>
     <div class="chips">
-      <label><input type="radio" name="acctOwner" value="bn" checked>받는 분(피보험자) 계좌</label>
+      <label><input type="radio" name="acctOwner" value="bn" checked>받는 분 계좌 (미성년자 본인 계좌도 가능)</label>
       <label><input type="radio" name="acctOwner" value="ph">계약자 계좌</label>
     </div>
     <label class="f">은행</label><input type="text" id="bank" autocomplete="off" placeholder="예: 국민은행">
@@ -232,11 +232,13 @@ let wasMinor = false;
 function checkMinor() {
   const age = ageFromRrn($('insRrn').value), minor = age != null && age < 19;
   toggle($('lgSec'), minor);
-  if (minor && !wasMinor) {   // 처음 미성년자로 바뀔 때만 기본값을 바꿔 준다 (그 뒤 손으로 바꾼 건 존중)
+  // 처음 미성년자로 바뀔 때만 기본값을 바꿔 준다 (그 뒤 손으로 바꾼 건 존중)
+  // 만 15세 이상은 본인이 계약자·계좌 주인일 수 있어 기본값을 바꾸지 않는다 (아이 계좌도 언제든 고를 수 있음)
+  if (minor && !wasMinor && age < 15) {
     $('phSame').checked = false; toggle($('phBox'), true);
     document.querySelector('input[name="acctOwner"][value="ph"]').checked = true;
   }
-  if (minor) $('minorHint').textContent = `피보험자가 만 ${age}세 미성년자예요. 계약자(부모)와 법정대리인을 확인해 주세요.` + (age >= 14 ? ' (만 14세 이상은 동의서에 본인 서명도 가능)' : '');
+  if (minor) $('minorHint').textContent = `피보험자가 만 ${age}세 미성년자예요. 계약자(부모)와 법정대리인을 확인해 주세요.` + (age >= 15 ? ' 만 15세 이상이라 본인이 계약자이거나 본인 계좌로 받을 수도 있어요.' : age >= 14 ? ' (만 14세 이상은 동의서에 본인 서명도 가능)' : '');
   wasMinor = minor;
 }
 $('insRrn').addEventListener('input', checkMinor);
